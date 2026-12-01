@@ -138,6 +138,10 @@ if ( $topics->have_posts() ) {
 													<div class="w-5 h-5 rounded-full bg-danger text-white flex items-center justify-center shadow-sm" title="<?php esc_attr_e( 'ยังไม่ผ่าน', 'bia-learn' ); ?>">
 														<i class="ti ti-exclamation-mark text-xs"></i>
 													</div>
+												<?php elseif ( 'quiz_in_progress' === $content_status ) : ?>
+													<div class="w-5 h-5 rounded-full border-2 border-primary-300" title="<?php esc_attr_e( 'กำลังทำ ยังไม่ส่ง', 'bia-learn' ); ?>">
+														<span class="sr-only"><?php esc_html_e( 'กำลังทำ ยังไม่ส่ง', 'bia-learn' ); ?></span>
+													</div>
 												<?php elseif ( 'quiz_pending' === $content_status ) : ?>
 													<div class="w-5 h-5 rounded-full bg-warning text-white flex items-center justify-center shadow-sm" title="<?php esc_attr_e( 'ส่งแล้ว รอตรวจ', 'bia-learn' ); ?>">
 														<i class="ti ti-exclamation-mark text-xs"></i>

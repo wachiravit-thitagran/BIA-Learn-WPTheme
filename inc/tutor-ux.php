@@ -32,6 +32,7 @@ class BIA_Learn_Tutor_UX {
 		// Keep the cached curriculum status fresh (see get_course_curriculum_status).
 		add_action( 'tutor_mark_lesson_complete_after', array( __CLASS__, 'flush_curriculum_cache_for_lesson' ), 10, 2 );
 		add_action( 'tutor_quiz/attempt_ended', array( __CLASS__, 'flush_curriculum_cache_for_attempt' ), 10, 3 );
+		add_action( 'tutor_quiz/start/after', array( __CLASS__, 'flush_curriculum_cache_for_quiz' ), 10, 2 );
 		add_action( 'tutorlms_mcp_course_completion_reopened', array( __CLASS__, 'flush_curriculum_cache' ), 10, 2 );
 
 		// 3. Continue Learning Dashboard Tab
@@ -295,60 +296,60 @@ class BIA_Learn_Tutor_UX {
 		global $wpdb;
 
 		if ( 'tutor_quiz' === $type ) {
-			// Use Tutor LMS's canonical aggregate quiz result. Tutor considers a quiz
-			// passed if *any* attempt meets the passing grade; a failed individual
-			// attempt on the results screen does not override a prior pass.
-			if ( class_exists( '\\Tutor\\Models\\QuizModel' ) ) {
-				// Tutor's aggregate result defaults to pending even without an attempt.
-				$latest_attempt = ( new \Tutor\Models\QuizModel() )->get_first_or_last_attempt( (int) $content_id, (int) $user_id );
-				if ( ! $latest_attempt ) {
-					return 'unattempted';
-				}
-				$result = \Tutor\Models\QuizModel::get_quiz_result( (int) $content_id, (int) $user_id );
-				if ( \Tutor\Models\QuizModel::RESULT_PASS === $result ) {
-					return 'completed';
-				}
-				if ( \Tutor\Models\QuizModel::RESULT_FAIL === $result ) {
-					return 'quiz_failed';
-				}
-				return 'quiz_pending';
+			// Content Drip owns the shared submission/assessment decision.
+			// Do not use Tutor's aggregate result: an unsubmitted attempt with
+			// missing marks can otherwise satisfy a zero-percent threshold.
+			if ( is_callable( array( '\TutorLMS\ContentDrip\Plugin', 'quizState' ) ) ) {
+				$state = \TutorLMS\ContentDrip\Plugin::quizState( (int) $content_id, (int) $user_id );
+				return $state['state'];
 			}
 
-			// Fallback for older Tutor versions and isolated PHPUnit tests.
-			// Only count submitted attempts (exclude in-progress `attempt_started`),
-			// matching Tutor's own get_course_completed_percent() criteria — otherwise
-			// a quiz the learner merely opened would be misread as failed.
+			// Standalone fallback for sites without Content Drip. Read only
+			// finalized attempts, excluding started and ungraded abandoned rows.
 			$attempts = $wpdb->get_results( $wpdb->prepare( "
-				SELECT result, earned_marks, total_marks
+				SELECT result, earned_marks, total_marks, attempt_status
 				FROM {$wpdb->prefix}tutor_quiz_attempts
-				WHERE user_id = %d AND quiz_id = %d AND attempt_status != 'attempt_started'
+				WHERE user_id = %d AND quiz_id = %d
+				AND attempt_ended_at IS NOT NULL AND attempt_ended_at <> '0000-00-00 00:00:00'
+				AND (
+					attempt_status = 'review_required'
+					OR (attempt_status = 'attempt_ended' AND (result IN ('pass','fail','pending') OR ((result IS NULL OR result = '') AND total_answered_questions > 0)))
+					OR (attempt_status = 'attempt_timeout' AND result IN ('pass','fail'))
+				)
 			", $user_id, $content_id ) );
 
-			if ( empty( $attempts ) ) {
-				return 'unattempted';
-			}
-
-			// Priority across attempts: pass > pending (awaiting review) > fail.
-			$passing_grade = (float) tutor_utils()->get_quiz_option( $content_id, 'passing_grade', 0 );
 			$has_pending   = false;
-
-			foreach ( $attempts as $attempt ) {
-				if ( 'pass' === $attempt->result ) {
+			$passing_grade = (float) tutor_utils()->get_quiz_option( $content_id, 'passing_grade', 0 );
+			foreach ( $attempts ?: array() as $attempt ) {
+				if ( 'review_required' === ( $attempt->attempt_status ?? '' ) || 'pending' === $attempt->result ) {
+					$has_pending = true;
+					continue;
+				}
+				if ( ! is_numeric( $attempt->total_marks ) || ! is_numeric( $attempt->earned_marks ) || (float) $attempt->total_marks <= 0 || (float) $attempt->earned_marks < 0 ) {
+					$has_pending = true;
+					continue;
+				}
+				$percent = round( (float) $attempt->earned_marks * 100 / (float) $attempt->total_marks );
+				if ( $percent >= $passing_grade ) {
 					return 'completed';
 				}
-				if ( empty( $attempt->result ) ) {
-					// Legacy attempts predate the `result` column: derive pass/fail from marks.
-					$total   = (float) $attempt->total_marks;
-					$percent = $total > 0 ? ( (float) $attempt->earned_marks * 100 ) / $total : 0;
-					if ( $percent >= $passing_grade ) {
-						return 'completed';
-					}
-				} elseif ( 'fail' !== $attempt->result ) {
-					$has_pending = true; // e.g. 'pending' — submitted, awaiting manual review.
-				}
 			}
 
-			return $has_pending ? 'quiz_pending' : 'quiz_failed';
+			// A started retry is actionable, unless an earlier valid pass
+			// already satisfied the quiz. It is never "awaiting grading".
+			if ( class_exists( '\Tutor\Models\QuizModel' ) ) {
+				$latest = ( new \Tutor\Models\QuizModel() )->get_first_or_last_attempt( (int) $content_id, (int) $user_id );
+				if ( $latest && 'attempt_started' === $latest->attempt_status ) {
+					return 'quiz_in_progress';
+				}
+				if ( $latest && empty( $attempts ) ) {
+					return 'quiz_failed';
+				}
+			}
+			if ( $has_pending ) {
+				return 'quiz_pending';
+			}
+			return empty( $attempts ) ? 'unattempted' : 'quiz_failed';
 		}
 
 		if ( 'tutor_assignments' === $type ) {
@@ -392,7 +393,7 @@ class BIA_Learn_Tutor_UX {
 		// Archive pages render many cards per request — cache per learner+course.
 		// Without a persistent object cache this is a per-request memo; with one
 		// (Redis etc.) the short TTL + the flush hooks in init() keep it fresh.
-		$cache_key = 'bia_curr_status_' . (int) $course_id . '_' . (int) $user_id;
+		$cache_key = 'bia_curr_status_v2_' . (int) $course_id . '_' . (int) $user_id;
 		$cached    = wp_cache_get( $cache_key, 'bia-learn' );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -456,7 +457,7 @@ class BIA_Learn_Tutor_UX {
 	 * Drop the cached curriculum status for one learner+course.
 	 */
 	public static function flush_curriculum_cache( $course_id, $user_id ) {
-		wp_cache_delete( 'bia_curr_status_' . (int) $course_id . '_' . (int) $user_id, 'bia-learn' );
+		wp_cache_delete( 'bia_curr_status_v2_' . (int) $course_id . '_' . (int) $user_id, 'bia-learn' );
 	}
 
 	/**
@@ -476,6 +477,14 @@ class BIA_Learn_Tutor_UX {
 	public static function flush_curriculum_cache_for_attempt( $attempt_id, $course_id = 0, $user_id = 0 ) {
 		if ( $course_id ) {
 			self::flush_curriculum_cache( (int) $course_id, $user_id ? (int) $user_id : get_current_user_id() );
+		}
+	}
+
+	/** Invalidate when an attempt is started, not only after submission. */
+	public static function flush_curriculum_cache_for_quiz( $quiz_id, $user_id ) {
+		$course_id = (int) tutor_utils()->get_course_id_by( 'quiz', (int) $quiz_id );
+		if ( $course_id ) {
+			self::flush_curriculum_cache( $course_id, $user_id );
 		}
 	}
 
@@ -574,6 +583,7 @@ class BIA_Learn_Tutor_UX {
 				$status_meta = array(
 					'completed'    => array( 'bg-success', __( 'ผ่านแล้ว', 'bia-learn' ) ),
 					'quiz_pending' => array( 'bg-warning', __( 'ส่งแล้ว รอตรวจ', 'bia-learn' ) ),
+					'quiz_in_progress' => array( 'bg-paper-100', __( 'กำลังทำ ยังไม่ส่ง', 'bia-learn' ) ),
 					'quiz_failed'  => array( 'bg-danger', __( 'ยังไม่ผ่าน', 'bia-learn' ) ),
 					'unattempted'  => array( 'bg-paper-100', __( 'ยังไม่ได้เริ่ม', 'bia-learn' ) ),
 				);
@@ -637,18 +647,11 @@ class BIA_Learn_Tutor_UX {
 				continue;
 			}
 			if ( 'quiz_pending' === $status ) {
-				// A quiz being taken is actionable, unlike a submitted quiz
-				// awaiting manual grading. Respect an earlier pass above.
-				$active = false;
-				if ( 'tutor_quiz' === $content->post_type && class_exists( '\Tutor\Models\QuizModel' ) ) {
-					$attempt = ( new \Tutor\Models\QuizModel() )->get_first_or_last_attempt( $id, $user_id );
-					$active = $attempt && \Tutor\Models\QuizModel::ATTEMPT_STARTED === ( $attempt->attempt_status ?? '' );
-				}
-				if ( ! $active ) {
-					$has_pending = true;
-					continue;
-				}
+				$has_pending = true;
+				continue;
 			}
+			// quiz_in_progress remains actionable and resumes its own quiz URL.
+
 			$url = get_permalink( $id );
 			if ( $url ) {
 				return array(

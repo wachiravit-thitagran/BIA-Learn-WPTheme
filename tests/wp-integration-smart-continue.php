@@ -55,3 +55,30 @@ $ids = wp_list_pluck( BIA_Learn_Tutor_UX::get_continue_candidates( $user, 1, 6 )
 bia_resume_check( ! in_array( $course, array_map( 'intval', $ids ), true ), 'effective completed course excluded' );
 bia_resume_check( 'course_completed' === get_comment( $record )->comment_type && 'completed' === get_post_status( $enrollment ) && get_user_meta( $user, '_tutor_completed_lesson_id_' . $lesson1, true ), 'read-only navigation preserves original records and progress' );
 wp_set_current_user( 1 );
+
+
+// The standalone theme must not trust a false native aggregate pass at 0%.
+// Exercise real attempt rows with a current strict/pre-test configuration.
+global $wpdb;
+$quiz_course = wp_insert_post( array( 'post_type' => 'courses', 'post_status' => 'publish', 'post_title' => 'Zero threshold resume fixture', 'post_author' => 1 ), true );
+$quiz_topic = wp_insert_post( array( 'post_type' => 'topics', 'post_status' => 'publish', 'post_parent' => $quiz_course, 'post_title' => 'Pre-test topic' ), true );
+$quiz = wp_insert_post( array( 'post_type' => 'tutor_quiz', 'post_status' => 'publish', 'post_parent' => $quiz_topic, 'menu_order' => 1, 'post_title' => 'Zero threshold quiz' ), true );
+$next_lesson = wp_insert_post( array( 'post_type' => 'lesson', 'post_status' => 'publish', 'post_parent' => $quiz_topic, 'menu_order' => 2, 'post_title' => 'Next lesson' ), true );
+foreach ( array( $quiz_course, $quiz_topic, $quiz, $next_lesson ) as $post_id ) {
+	bia_resume_check( ! is_wp_error( $post_id ) && $post_id > 0, 'quiz fixture post created' );
+}
+update_post_meta( $quiz, 'tutor_quiz_option', array( 'passing_grade' => 0 ) );
+$attempt_table = $wpdb->prefix . 'tutor_quiz_attempts';
+bia_resume_check( 1 === $wpdb->insert( $attempt_table, array( 'course_id' => $quiz_course, 'user_id' => $user, 'quiz_id' => $quiz, 'attempt_status' => 'attempt_started', 'attempt_started_at' => '2026-01-01 10:00:00' ) ), 'started attempt inserted' );
+$attempt_id = (int) $wpdb->insert_id;
+wp_set_current_user( $user );
+bia_resume_check( 'quiz_in_progress' === BIA_Learn_Tutor_UX::get_content_status( get_post( $quiz ), $user ), 'started zero-threshold attempt is not passed' );
+$state = BIA_Learn_Tutor_UX::get_continue_state( $quiz_course, $user );
+bia_resume_check( 'ready' === $state['state'] && get_permalink( $quiz ) === $state['url'], 'Smart Continue resumes unfinished pre-test' );
+$wpdb->update( $attempt_table, array( 'attempt_status' => 'attempt_ended', 'result' => 'pass', 'total_marks' => 10, 'earned_marks' => 0, 'total_answered_questions' => 10, 'attempt_ended_at' => '2026-01-01 10:05:00' ), array( 'attempt_id' => $attempt_id ) );
+bia_resume_check( 'completed' === BIA_Learn_Tutor_UX::get_content_status( get_post( $quiz ), $user ), 'submitted 0/10 passes zero-percent threshold' );
+$state = BIA_Learn_Tutor_UX::get_continue_state( $quiz_course, $user );
+bia_resume_check( 'ready' === $state['state'] && get_permalink( $next_lesson ) === $state['url'], 'Smart Continue advances after actual zero-score submission' );
+$wpdb->insert( $attempt_table, array( 'course_id' => $quiz_course, 'user_id' => $user, 'quiz_id' => $quiz, 'attempt_status' => 'attempt_started', 'attempt_started_at' => '2026-01-02 10:00:00' ) );
+bia_resume_check( 'completed' === BIA_Learn_Tutor_UX::get_content_status( get_post( $quiz ), $user ), 'previous valid pass survives a started retry' );
+wp_set_current_user( 1 );

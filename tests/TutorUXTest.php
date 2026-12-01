@@ -115,7 +115,7 @@ class TutorUXTest extends TestCase {
 		$tutor_utils_mock->shouldReceive( 'is_completed_lesson' )->with( 101, 1 )->andReturn( false );
 		$tutor_utils_mock->shouldReceive( 'is_completed_lesson' )->with( 102, 1 )->andReturn( true );
 
-		// Quiz passing grade — only decisive for legacy attempts without a `result` value
+		// Quiz passing grade — checked only against finalized graded attempts
 		$tutor_utils_mock->shouldReceive( 'get_quiz_option' )->andReturn( 80 );
 
 		// Mock assignment submissions
