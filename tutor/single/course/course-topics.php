@@ -71,6 +71,8 @@ if ( $topics->have_posts() ) {
 							<?php
 							foreach ( $lesson_posts as $content ) {
 								$type = $content->post_type;
+								// Use Tutor's access filter; Content Drip and prerequisite plugins own their rules.
+								$can_access = false !== apply_filters( 'tutor_course/single/content/show_permalink', true, (int) $content->ID );
 								// Reuse the status computed by get_section_progress()
 								// instead of re-querying per item.
 								$content_status = isset( $content_statuses[ (int) $content->ID ] ) ? $content_statuses[ (int) $content->ID ] : 'unattempted';
@@ -116,9 +118,18 @@ if ( $topics->have_posts() ) {
 								$active_class = $is_active ? 'bg-paper-100 border-l-4 border-primary-500 rounded-r-lg' : 'hover:bg-paper-50 rounded-lg border-l-4 border-transparent';
 								?>
 								<li class="tutor-course-lesson <?php echo esc_attr( $active_class ); ?> transition-all">
+									<?php if ( $can_access ) : ?>
 									<a href="<?php echo esc_url( get_permalink( $content->ID ) ); ?>" class="flex items-start gap-3 py-3 px-3 no-underline w-full">
+									<?php else : ?>
+									<div aria-disabled="true" class="flex items-start gap-3 py-3 px-3 w-full cursor-not-allowed">
+									<?php endif; ?>
 										<div class="flex-shrink-0 mt-0.5">
-											<?php if ( $is_enrolled ) : ?>
+											<?php if ( ! $can_access ) : ?>
+												<span class="w-5 h-5 flex items-center justify-center" title="<?php esc_attr_e( 'ยังไม่เปิดให้เรียน', 'bia-learn' ); ?>">
+													<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+													<span class="sr-only"><?php esc_html_e( 'ยังไม่เปิดให้เรียน', 'bia-learn' ); ?></span>
+												</span>
+											<?php elseif ( $is_enrolled ) : ?>
 												<?php if ( $is_completed ) : ?>
 													<div class="w-5 h-5 rounded-full bg-success text-white flex items-center justify-center shadow-sm">
 														<i class="ti ti-check text-xs"></i>
@@ -147,7 +158,11 @@ if ( $topics->have_posts() ) {
 												<?php echo esc_html( $subtext ); ?>
 											</div>
 										</div>
+									<?php if ( $can_access ) : ?>
 									</a>
+									<?php else : ?>
+									</div>
+									<?php endif; ?>
 								</li>
 								<?php
 							}

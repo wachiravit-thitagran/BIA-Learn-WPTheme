@@ -192,7 +192,7 @@ $bia_passed_progress = BIA_Learn_Tutor_UX::get_course_passed_progress( $tutor_co
 								$topic_item = get_post();
 
 								$can_access = ! $is_preview || $tutor_is_enrolled || get_post_meta( $topic_item->ID, '_is_preview', true ) || $tutor_is_public_course || $tutor_is_course_instructor;
-								$can_access = apply_filters( 'tutor_course/single/content/show_permalink', $can_access, get_the_ID() );
+								$can_access = apply_filters( 'tutor_course/single/content/show_permalink', $can_access, (int) $topic_item->ID );
 								$can_access = null === $can_access ? true : $can_access;
 
 								// Rendered the nav item using hook from their respective files.

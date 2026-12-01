@@ -28,4 +28,13 @@ class CourseProgressPlacementTest extends TestCase {
 
 		$this->assertStringContainsString( 'render_segmented_progress_bar(', $entry_box );
 	}
+	/** Course outline and sidebar must delegate to the same access filter. */
+	public function test_locked_outline_items_use_tutor_access_filter() {
+		$curriculum = file_get_contents( dirname( __DIR__ ) . '/tutor/single/course/course-topics.php' );
+		$sidebar = file_get_contents( dirname( __DIR__ ) . '/tutor/learning-area/components/sidebar.php' );
+
+		$this->assertStringContainsString( "apply_filters( 'tutor_course/single/content/show_permalink', true, (int) \$content->ID )", $curriculum );
+		$this->assertStringContainsString( 'aria-disabled="true"', $curriculum );
+		$this->assertStringContainsString( "apply_filters( 'tutor_course/single/content/show_permalink', \$can_access, (int) \$topic_item->ID )", $sidebar );
+	}
 }
