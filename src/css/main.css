@@ -890,3 +890,30 @@
 :is(.tutor-dashboard, .tutor-dashboard-layout, .tutor-account-page-wrapper) .tcb-dashboard__title {
   color: var(--tutor-text-primary, #2f2b3d);
 }
+
+/* Tutor 4.2.x permission-denied (including required enrollment).
+   The global card bridge forces white while Tutor switches text to light in
+   dark mode. Keep the native surface, text and border tokens paired here.
+   Both legacy and current learning-mode templates share this page wrapper. */
+.tutor-page-permission-denied .tutor-card {
+  background: var(--tutor-surface-l1, #fff) !important;
+  color: var(--tutor-text-primary, #2f2b3d) !important;
+  border-color: var(--tutor-border-idle, #dfdfe3) !important;
+  box-shadow: none !important;
+}
+.tutor-page-permission-denied .tutor-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+.tutor-page-permission-denied .tutor-card :is(.tutor-h4, .tutor-color-black) {
+  color: var(--tutor-text-primary, #2f2b3d) !important;
+  overflow-wrap: anywhere;
+}
+.tutor-page-permission-denied .tutor-card :is(.tutor-text-muted, .tutor-color-muted) {
+  color: var(--tutor-text-secondary, #444050) !important;
+  overflow-wrap: anywhere;
+}
+.tutor-page-permission-denied .tutor-card .tutor-btn-primary:focus-visible {
+  outline: 2px solid var(--tutor-text-primary, #2f2b3d);
+  outline-offset: 3px;
+}
