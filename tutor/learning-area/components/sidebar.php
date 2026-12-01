@@ -121,6 +121,25 @@ $bia_passed_progress = BIA_Learn_Tutor_UX::get_course_passed_progress( $tutor_co
 				while ( $topics->have_posts() ) {
 					$topics->the_post();
 					$topic_id        = get_the_ID();
+					// Content Drip owns the release decision. The theme only presents it.
+					$drip_decision = array();
+					$topic_locked  = false;
+					$lock_date     = '';
+					if ( is_callable( array( '\TutorLMS\ContentDrip\Plugin', 'decision' ) ) ) {
+						$drip_decision = \TutorLMS\ContentDrip\Plugin::decision( (int) $topic_id, (int) $current_user_id );
+						$topic_locked  = ! empty( $drip_decision['locked'] );
+						if ( $topic_locked && ! empty( $drip_decision['release_at'] ) && is_callable( array( '\TutorLMS\ContentDrip\Plugin', 'denialView' ) ) ) {
+							$drip_notice = \TutorLMS\ContentDrip\Plugin::denialView( $drip_decision );
+							$lock_date   = $drip_notice['description'] ?? '';
+						}
+					} elseif ( is_callable( array( '\TutorLMS\ContentDrip\Plugin', 'locked' ) ) ) {
+						// Compatibility while older Content Drip releases are still installed.
+						$topic_locked = \TutorLMS\ContentDrip\Plugin::locked( (int) $topic_id, (int) $current_user_id );
+					}
+					// The old plugin appends " — Locked" to the_title. A separate
+					// notice replaces that suffix here without altering saved titles.
+					$topic_title = $topic_locked ? get_post_field( 'post_title', $topic_id, 'raw' ) : get_the_title( $topic_id );
+					$lock_notice_id = 'bia-topic-lock-notice-' . (int) $topic_id;
 					$topic_summery   = get_the_content();
 					$course_contents = tutor_utils()->get_course_contents_by_topic( get_the_ID(), -1 );
 					$total_contents  = BIA_Learn_Tutor_UX::get_section_progress( $topic_id, $current_user_id, $course_contents );
@@ -147,8 +166,16 @@ $bia_passed_progress = BIA_Learn_Tutor_UX::get_course_passed_progress( $tutor_co
 							@keydown.space.prevent="expanded = !expanded" 
 							:aria-expanded="expanded ? 'true' : 'false'"
 							class="tutor-learning-nav-header"
+							<?php if ( $topic_locked ) : ?>
+								aria-describedby="<?php echo esc_attr( $lock_notice_id ); ?>"
+							<?php endif; ?>
 						>
 							<div class="tutor-learning-nav-header-progress">
+								<?php if ( $topic_locked ) : ?>
+									<span class="bia-learning-nav-lock-icon" aria-hidden="true">
+										<?php SvgIcon::make()->name( Icon::LOCK_CIRCLE )->size( 20 )->render(); ?>
+									</span>
+								<?php else : ?>
 								<?php
 								Progress::make()
 									->value( $total_contents['percent'] ?? 0 )
@@ -159,9 +186,18 @@ $bia_passed_progress = BIA_Learn_Tutor_UX::get_course_passed_progress( $tutor_co
 									->stroke_color( 'var(--tutor-border-hover)' )
 									->render();
 								?>
+								<?php endif; ?>
 							</div>
-							<div class="tutor-learning-nav-header-title" title="<?php the_title(); ?>">
-								<?php the_title(); ?>
+							<div class="tutor-learning-nav-header-title<?php echo $topic_locked ? ' bia-learning-nav-locked-copy' : ''; ?>" title="<?php echo esc_attr( $topic_title ); ?>">
+								<span><?php echo esc_html( $topic_title ); ?></span>
+								<?php if ( $topic_locked ) : ?>
+									<span id="<?php echo esc_attr( $lock_notice_id ); ?>" class="bia-learning-nav-lock-notice">
+										<?php esc_html_e( 'บทเรียนถูกล็อกอยู่ รอเปิดให้เรียนต่อ', 'bia-learn' ); ?>
+										<?php if ( '' !== $lock_date ) : ?>
+											<span class="bia-learning-nav-lock-date"><?php echo esc_html( $lock_date ); ?></span>
+										<?php endif; ?>
+									</span>
+								<?php endif; ?>
 							</div>
 							<div class="tutor-learning-nav-header-actions">
 								<?php if ( ! empty( $topic_summery ) ) : ?>

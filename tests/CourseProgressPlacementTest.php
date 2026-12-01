@@ -37,4 +37,19 @@ class CourseProgressPlacementTest extends TestCase {
 		$this->assertStringContainsString( 'aria-disabled="true"', $curriculum );
 		$this->assertStringContainsString( "apply_filters( 'tutor_course/single/content/show_permalink', \$can_access, (int) \$topic_item->ID )", $sidebar );
 	}
+	/** Locked topics show a persistent notice driven by Content Drip, not title suffixes. */
+	public function test_locked_sidebar_topic_has_accessible_notice() {
+		$sidebar = file_get_contents( dirname( __DIR__ ) . '/tutor/learning-area/components/sidebar.php' );
+		$css = file_get_contents( dirname( __DIR__ ) . '/src/css/main.css' );
+
+		$this->assertStringContainsString( 'Plugin::decision(', $sidebar );
+		$this->assertStringContainsString( 'Plugin::locked(', $sidebar );
+		$this->assertStringContainsString( 'Plugin::denialView(', $sidebar );
+		$this->assertStringContainsString( 'bia-learning-nav-lock-notice', $sidebar );
+		$this->assertStringContainsString( 'aria-describedby=', $sidebar );
+		$this->assertStringContainsString( "get_post_field( 'post_title', \$topic_id, 'raw' )", $sidebar );
+		$this->assertStringContainsString( 'บทเรียนถูกล็อกอยู่ รอเปิดให้เรียนต่อ', $sidebar );
+		$this->assertStringContainsString( '.bia-learning-nav-locked-copy', $css );
+		$this->assertStringContainsString( 'white-space: normal', $css );
+	}
 }
