@@ -438,11 +438,22 @@ function bia_learn_course_progress( $course_id, $user_id = 0 ) {
 	}
 
 	$user_id = $user_id ? (int) $user_id : get_current_user_id();
-	if ( ! $user_id ) {
+	if ( $user_id <= 0 || (int) $course_id <= 0 ) {
 		return null;
 	}
 
-	if ( method_exists( $tutils, 'is_enrolled' ) && ! $tutils->is_enrolled( $course_id, $user_id ) ) {
+	// Tutor 4.x moved enrollment to a model; Utils::__call() delegates it,
+	// but method_exists() returns false for delegated methods. Do not treat
+	// an unknown enrollment state or a zero progress value as enrollment.
+	if ( is_callable( array( '\Tutor\Models\EnrollmentModel', 'is_enrolled' ) ) ) {
+		$enrollment = \Tutor\Models\EnrollmentModel::is_enrolled( $course_id, $user_id, true );
+	} elseif ( method_exists( $tutils, 'is_enrolled' ) ) {
+		$enrollment = $tutils->is_enrolled( $course_id, $user_id );
+	} else {
+		return null;
+	}
+
+	if ( ! $enrollment ) {
 		return null;
 	}
 
