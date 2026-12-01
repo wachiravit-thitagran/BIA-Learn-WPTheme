@@ -16,8 +16,14 @@ global $is_enrolled;
 
 $is_enrolled          = apply_filters( 'tutor_alter_enroll_status', $is_enrolled );
 $lesson_url           = tutor_utils()->get_course_first_lesson();
-if ( class_exists( 'BIA_Learn_Tutor_UX' ) ) {
-	$lesson_url = BIA_Learn_Tutor_UX::smart_continue_url( $lesson_url, get_the_ID() );
+$bia_continue = null;
+if ( $is_enrolled && class_exists( 'BIA_Learn_Tutor_UX' ) ) {
+	$bia_continue = BIA_Learn_Tutor_UX::get_continue_state( get_the_ID(), get_current_user_id() );
+	if ( 'ready' === $bia_continue['state'] ) {
+		$lesson_url = $bia_continue['url'];
+	} elseif ( 'completed' !== $bia_continue['state'] ) {
+		$lesson_url = false;
+	}
 }
 $is_privileged_user   = tutor_utils()->has_user_course_content_access();
 $tutor_course_sell_by = apply_filters( 'tutor_course_sell_by', null );
@@ -84,6 +90,7 @@ $login_url    = $is_tutor_login_disabled ? bia_learn_auth_url( 'login', tutor()-
 			$retake_course       = tutor_utils()->can_user_retake_course();
 			$course_progress     = tutor_utils()->get_course_completed_percent( $course_id, 0, true );
 			$completed_percent   = $course_progress['completed_percent'];
+			$bia_completion_allowed = true === apply_filters( 'tlcd_course_completion_allowed', true, $course_id, $user_id );
 			?>
 			<!-- course progress -->
 			<?php if ( tutor_utils()->get_option( 'enable_course_progress_bar', true, true ) && is_array( $course_progress ) && count( $course_progress ) ) : ?>
@@ -97,8 +104,14 @@ $login_url    = $is_tutor_login_disabled ? bia_learn_auth_url( 'login', tutor()-
 			// The user is enrolled anyway. No matter manual, free, purchased, woocommerce, edd, membership.
 			do_action( 'tutor_course/single/actions_btn_group/before' );
 
-			// Show Start/Continue/Retake Button.
-			if ( $lesson_url ) {
+			// Show a waiting state, not a link to a locked or completed activity.
+			if ( $bia_continue && ! $is_completed_course && 'ready' !== $bia_continue['state'] ) {
+				ob_start();
+				?>
+				<p class="tutor-fs-7 tutor-color-muted tutor-mt-20" role="status"><?php echo esc_html( $bia_continue['message'] ); ?></p>
+				<?php
+				$start_content = ob_get_clean();
+			} elseif ( $lesson_url ) {
 				ob_start();
 				/**
 				 * Course retake button.
@@ -109,7 +122,7 @@ $login_url    = $is_tutor_login_disabled ? bia_learn_auth_url( 'login', tutor()-
 				 * @since 1.0.0
 				 * @since 2.4.0 refactored and hide it when strict mode enabled and course not completed.
 				 */
-				if ( $retake_course && ( CourseModel::MODE_FLEXIBLE === $completion_mode || $is_completed_course ) ) {
+				if ( $retake_course && $bia_completion_allowed && ( CourseModel::MODE_FLEXIBLE === $completion_mode || $is_completed_course ) ) {
 					?>
 					<button type="button" 
 							class="tutor-btn tutor-btn-block tutor-btn-outline-primary start-continue-retake-button tutor-course-retake-button" 
@@ -172,8 +185,8 @@ $login_url    = $is_tutor_login_disabled ? bia_learn_auth_url( 'login', tutor()-
 			}
 			echo apply_filters( 'tutor_course/single/start/button', $start_content, get_the_ID() );//phpcs:ignore
 
-			// Show Course Completion Button.
-			if ( ! $is_completed_course ) {
+			// Show Course Completion Button only when the existing release policy allows it.
+			if ( ! $is_completed_course && $bia_completion_allowed ) {
 				ob_start();
 				?>
 				<form method="post" class="tutor-mt-20">

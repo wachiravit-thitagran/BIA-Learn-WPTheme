@@ -15,11 +15,8 @@ $bia_max_cards = 6;
 $bia_page = max( 1, absint( $_GET['continue_page'] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display/preview or navigation input; no state change.
 $bia_candidates = BIA_Learn_Tutor_UX::get_continue_candidates( $user_id, $bia_page, $bia_max_cards );
 $bia_has_more = count( $bia_candidates ) > $bia_max_cards;
-$sorted_courses = array();
-foreach ( array_slice( $bia_candidates, 0, $bia_max_cards ) as $candidate ) {
-	$progress = bia_learn_course_progress( $candidate->ID, $user_id );
-	if ( null === $progress || $progress < 100 ) $sorted_courses[] = $candidate;
-}
+// The shared candidate resolver has already applied effective completion.
+$sorted_courses = array_slice( $bia_candidates, 0, $bia_max_cards );
 
 ?>
 <div class="tutor-dashboard-content-inner">
@@ -36,15 +33,8 @@ foreach ( array_slice( $bia_candidates, 0, $bia_max_cards ) as $candidate ) {
 			foreach ( $sorted_courses as $course_post ) {
 				$course_id = $course_post->ID;
 
-				// Tracker exact last lesson URL
-				$resume_url = BIA_Learn_Tutor_UX::get_last_viewed_lesson_url( $course_id, $user_id );
-				if ( ! $resume_url ) {
-					$resume_url = tutor_utils()->get_course_first_lesson( $course_id );
-					// If the course has no lessons at all, fallback to course page
-					if ( ! $resume_url ) {
-						$resume_url = get_permalink( $course_id );
-					}
-				}
+				$continue_state = BIA_Learn_Tutor_UX::get_continue_state( $course_id, $user_id );
+				$resume_url = $continue_state['url'];
 				?>
 				<article class="card card-hover flex h-full flex-col bg-white">
 					<a href="<?php echo esc_url( get_permalink( $course_id ) ); ?>" class="block aspect-[16/10] overflow-hidden bg-paper-100">
@@ -67,9 +57,14 @@ foreach ( array_slice( $bia_candidates, 0, $bia_max_cards ) as $candidate ) {
 						<?php BIA_Learn_Tutor_UX::render_segmented_progress_bar( $course_id, $user_id ); ?>
 
 						<div class="mt-auto pt-4">
+							<?php if ( $continue_state['message'] ) : ?>
+								<p class="mb-3 text-sm text-ink-light"><?php echo esc_html( $continue_state['message'] ); ?></p>
+							<?php endif; ?>
 							<a href="<?php echo esc_url( $resume_url ); ?>" class="btn-primary w-full justify-center">
-								<?php echo bia_learn_icon( 'play', 'h-4 w-4' ); // phpcs:ignore ?>
-								<?php esc_html_e( 'เรียนต่อ', 'bia-learn' ); ?>
+								<?php if ( 'ready' === $continue_state['state'] ) : ?>
+									<?php echo bia_learn_icon( 'play', 'h-4 w-4' ); // phpcs:ignore ?>
+								<?php endif; ?>
+								<?php echo esc_html( $continue_state['label'] ); ?>
 							</a>
 						</div>
 					</div>

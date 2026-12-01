@@ -162,12 +162,24 @@ $level_labels = array(
 				?>
 				<?php
 				$continue_url = get_permalink( $course_id );
-				if ( class_exists( 'BIA_Learn_Tutor_UX' ) ) {
-					$continue_url = BIA_Learn_Tutor_UX::smart_continue_url( $continue_url, $course_id );
+				$continue_label = ( $progress > 0 ) ? __( 'เรียนต่อ', 'bia-learn' ) : __( 'เริ่มเรียน', 'bia-learn' );
+				$continue_message = '';
+				if ( $episode_lock ) {
+					$continue_label = __( 'ดูเงื่อนไขการปลดล็อก', 'bia-learn' );
+				} elseif ( class_exists( 'BIA_Learn_Tutor_UX' ) ) {
+					$continue_state = BIA_Learn_Tutor_UX::get_continue_state( $course_id, get_current_user_id() );
+					$continue_url = $continue_state['url'];
+					if ( 'ready' !== $continue_state['state'] ) {
+						$continue_label = $continue_state['label'];
+						$continue_message = $continue_state['message'];
+					}
 				}
 				?>
+				<?php if ( $continue_message ) : ?>
+					<p class="mt-3 text-sm text-ink-light"><?php echo esc_html( $continue_message ); ?></p>
+				<?php endif; ?>
 				<a href="<?php echo esc_url( $continue_url ); ?>" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-crimson hover:text-crimson-dark">
-					<?php echo $episode_lock ? esc_html__( 'ดูเงื่อนไขการปลดล็อก', 'bia-learn' ) : ( ( $progress > 0 ) ? esc_html__( 'เรียนต่อ', 'bia-learn' ) : esc_html__( 'เริ่มเรียน', 'bia-learn' ) ); ?>
+					<?php echo esc_html( $continue_label ); ?>
 					<?php echo bia_learn_icon( 'arrow', 'h-4 w-4' ); // phpcs:ignore ?>
 				</a>
 			</div>

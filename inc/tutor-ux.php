@@ -32,6 +32,7 @@ class BIA_Learn_Tutor_UX {
 		// Keep the cached curriculum status fresh (see get_course_curriculum_status).
 		add_action( 'tutor_mark_lesson_complete_after', array( __CLASS__, 'flush_curriculum_cache_for_lesson' ), 10, 2 );
 		add_action( 'tutor_quiz/attempt_ended', array( __CLASS__, 'flush_curriculum_cache_for_attempt' ), 10, 3 );
+		add_action( 'tutorlms_mcp_course_completion_reopened', array( __CLASS__, 'flush_curriculum_cache' ), 10, 2 );
 
 		// 3. Continue Learning Dashboard Tab
 		add_filter( 'tutor_dashboard/nav_items', array( __CLASS__, 'register_dashboard_tab' ), 10, 1 );
@@ -56,30 +57,64 @@ class BIA_Learn_Tutor_UX {
 		}
 	}
 
-	/** Six candidates per page, ordered by one grouped activity query. */
+	/**
+	 * Return a page of effectively incomplete enrolled courses.
+	 *
+	 * A raw course_completed comment can predate a curriculum expansion.
+	 * Tutor's filtered is_completed_course() is the authoritative read.
+	 * Scan ordered enrollment candidates in bounded batches and paginate
+	 * the filtered result, not the obsolete completion rows.
+	 */
 	public static function get_continue_candidates( $user_id, $page = 1, $limit = 6 ) {
 		global $wpdb;
+		if ( ! $user_id || ! function_exists( 'tutor_utils' ) ) {
+			return array();
+		}
 		$limit = min( 24, max( 1, (int) $limit ) );
 		$page = max( 1, (int) $page );
 		$table = $wpdb->prefix . 'tutorlms_analytics_events';
 		$has_tracker = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table;
 		self::$analytics_table_exists = $has_tracker;
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table is the trusted WP prefix; join/order are closed literals, and learner IDs/limits use prepare().
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Trusted WP table names and closed join/order literals; learner ID and bounds use prepare().
 		$join = '';
 		$order = 'course.post_modified';
 		if ( $has_tracker ) {
 			$join = $wpdb->prepare( "LEFT JOIN (SELECT course_id, MAX(created_at) AS last_access FROM {$table} WHERE user_id = %d GROUP BY course_id) activity ON activity.course_id = course.ID", $user_id );
 			$order = 'COALESCE(activity.last_access, course.post_modified)';
 		}
-		return $wpdb->get_results( $wpdb->prepare(
-			"SELECT course.* FROM {$wpdb->posts} course {$join}
-			WHERE course.post_type = 'courses' AND course.post_status IN ('publish', 'private')
-			AND EXISTS (SELECT 1 FROM {$wpdb->posts} enrollment WHERE enrollment.post_type = 'tutor_enrolled' AND enrollment.post_status = 'completed' AND enrollment.post_parent = course.ID AND enrollment.post_author = %d)
-			AND NOT EXISTS (SELECT 1 FROM {$wpdb->comments} completed WHERE completed.comment_type = 'course_completed' AND completed.comment_post_ID = course.ID AND completed.user_id = %d)
-			ORDER BY {$order} DESC, course.ID DESC LIMIT %d OFFSET %d",
-			$user_id, $user_id, $limit + 1, ( $page - 1 ) * $limit
-		) );
+		$skip = ( $page - 1 ) * $limit;
+		$batch_size = max( 24, $limit + 1 );
+		$candidates = array();
+		for ( $offset = 0; ; $offset += $batch_size ) {
+			$batch = $wpdb->get_results( $wpdb->prepare(
+				"SELECT course.* FROM {$wpdb->posts} course {$join}
+				WHERE course.post_type = 'courses' AND course.post_status IN ('publish', 'private')
+				AND EXISTS (SELECT 1 FROM {$wpdb->posts} enrollment WHERE enrollment.post_type = 'tutor_enrolled' AND enrollment.post_status = 'completed' AND enrollment.post_parent = course.ID AND enrollment.post_author = %d)
+				ORDER BY {$order} DESC, course.ID DESC LIMIT %d OFFSET %d",
+				$user_id, $batch_size, $offset
+			) );
+			if ( ! is_array( $batch ) || ! $batch ) {
+				break;
+			}
+			foreach ( $batch as $course ) {
+				if ( tutor_utils()->is_completed_course( (int) $course->ID, $user_id ) ) {
+					continue;
+				}
+				if ( $skip > 0 ) {
+					--$skip;
+					continue;
+				}
+				$candidates[] = $course;
+				if ( count( $candidates ) > $limit ) {
+					return $candidates;
+				}
+			}
+			if ( count( $batch ) < $batch_size ) {
+				break;
+			}
+		}
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $candidates;
 	}
 
 	/**
@@ -557,29 +592,116 @@ class BIA_Learn_Tutor_UX {
 	}
 
 	/**
-	 * Intercept the Continue button URL and redirect to the exact last viewed lesson.
+	 * Shared resume state for the current learner's course cards and entry box.
+	 * Never choose a cached last-viewed URL or a completed/locked activity.
+	 * Use Tutor's ordered curriculum and the same permalink filter as the
+	 * outline/sidebar; Content Drip remains the owner of release decisions.
+	 *
+	 * @param int $course_id Course ID.
+	 * @param int $user_id   Current learner ID.
+	 * @return array{state:string,url:string,label:string,message:string}
+	 */
+	public static function get_continue_state( $course_id, $user_id = 0 ) {
+		$course_id = (int) $course_id;
+		$user_id = $user_id ? (int) $user_id : get_current_user_id();
+		$base = array(
+			'state'   => 'unavailable',
+			'url'     => (string) get_permalink( $course_id ),
+			'label'   => __( 'ดูรายละเอียดคอร์ส', 'bia-learn' ),
+			'message' => __( 'ยังไม่มีกิจกรรมที่เปิดให้เรียน', 'bia-learn' ),
+		);
+		if ( ! $user_id || ! $course_id || ! function_exists( 'tutor_utils' ) ) {
+			return $base;
+		}
+		$utils = tutor_utils();
+		if ( $utils->is_completed_course( $course_id, $user_id ) ) {
+			return array_replace( $base, array( 'state' => 'completed', 'message' => '' ) );
+		}
+
+		$has_locked = false;
+		$has_pending = false;
+		$has_content = false;
+		foreach ( $utils->get_course_contents_by_id( $course_id ) ?: array() as $content ) {
+			if ( 'publish' !== get_post_status( (int) $content->post_parent ) || 'publish' !== $content->post_status ) {
+				continue;
+			}
+			$has_content = true;
+			$id = (int) $content->ID;
+			// Use the existing Tutor access hook, not a second release schedule.
+			if ( true !== apply_filters( 'tutor_course/single/content/show_permalink', true, $id ) ) {
+				$has_locked = true;
+				continue;
+			}
+			$status = self::get_content_status( $content, $user_id );
+			if ( 'completed' === $status ) {
+				continue;
+			}
+			if ( 'quiz_pending' === $status ) {
+				// A quiz being taken is actionable, unlike a submitted quiz
+				// awaiting manual grading. Respect an earlier pass above.
+				$active = false;
+				if ( 'tutor_quiz' === $content->post_type && class_exists( '\Tutor\Models\QuizModel' ) ) {
+					$attempt = ( new \Tutor\Models\QuizModel() )->get_first_or_last_attempt( $id, $user_id );
+					$active = $attempt && \Tutor\Models\QuizModel::ATTEMPT_STARTED === ( $attempt->attempt_status ?? '' );
+				}
+				if ( ! $active ) {
+					$has_pending = true;
+					continue;
+				}
+			}
+			$url = get_permalink( $id );
+			if ( $url ) {
+				return array(
+					'state'   => 'ready',
+					'url'     => (string) $url,
+					'label'   => __( 'เรียนต่อ', 'bia-learn' ),
+					'message' => '',
+				);
+			}
+		}
+
+		if ( $has_locked || true !== apply_filters( 'tlcd_course_completion_allowed', true, $course_id, $user_id ) ) {
+			return array_replace(
+				$base,
+				array(
+					'state'   => 'waiting_release',
+					'message' => __( 'รอเปิดบทเรียนถัดไป', 'bia-learn' ),
+				)
+			);
+		}
+		if ( $has_pending ) {
+			return array_replace(
+				$base,
+				array(
+					'state'   => 'waiting_review',
+					'message' => __( 'รอผลการตรวจแบบทดสอบหรือกิจกรรม', 'bia-learn' ),
+				)
+			);
+		}
+		if ( $has_content ) {
+			return array_replace(
+				$base,
+				array(
+					'state'   => 'finished_activities',
+					'message' => __( 'ทำกิจกรรมที่เปิดให้เรียนครบแล้ว', 'bia-learn' ),
+				)
+			);
+		}
+		return $base;
+	}
+
+	/**
+	 * Intercept native Tutor Continue URLs for enrolled learners only.
+	 * Unenrolled privileged previews and public access retain native routing.
 	 */
 	public static function smart_continue_url( $url, $course_id ) {
 		$user_id = get_current_user_id();
-		if ( ! $user_id ) return $url;
-
-		// Try to get exact last viewed lesson from tracker
-		$exact_url = self::get_last_viewed_lesson_url( (int) $course_id, $user_id );
-		if ( $exact_url ) {
-			return $exact_url;
+		if ( ! $user_id || ! function_exists( 'tutor_utils' ) || ! tutor_utils()->is_enrolled( $course_id, $user_id ) ) {
+			return $url;
 		}
-
-		// Fallback to the first incomplete lesson
-		$fallback_url = tutor_utils()->get_course_first_lesson( $course_id );
-		if ( $fallback_url ) {
-			return $fallback_url;
-		}
-
-		// Fallback to course page if no lessons exist
-		return $url;
+		$state = self::get_continue_state( $course_id, $user_id );
+		return $state['url'] ?: $url;
 	}
-
-
 
 	/**
 	 * Change "Start Learning" to "Continue Learning" (เรียนต่อ)
