@@ -9,7 +9,7 @@
   var selector = [
     '.bia-course-top-badges > span', '.badge-muted', '.tutor-badge',
     '[class*="tutor-badge-"]', '.tutor-toast', '[class*="tutor-toast-"]',
-    '.tutor-notification', '.Toastify__toast', '.toastify',
+    '.tutor-notification', '[data-cy="tutor-toast"]', '.Toastify__toast', '.toastify',
     '.tutor-alert[role="alert"]'
   ].join(',');
   function locale() {
