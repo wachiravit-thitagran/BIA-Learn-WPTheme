@@ -57,3 +57,21 @@ test('unrecognized toast and learner content are left unchanged', async () => {
     assert.equal(toast.textContent, 'Custom response from user');
   } finally { d.window.close(); }
 });
+
+test('Tutor React toast title and description follow the selected locale', async () => {
+  const d = fixture('th-TH');
+  try {
+    const toast = d.window.document.createElement('div');
+    toast.setAttribute('data-cy', 'tutor-toast');
+    toast.innerHTML = '<h5>Success</h5><p>HTTP 403</p>';
+    d.window.document.body.appendChild(toast);
+    await tick();
+    assert.equal(toast.querySelector('h5').textContent, 'สำเร็จ');
+    assert.equal(toast.querySelector('p').textContent,
+      'ไม่สามารถดำเนินการได้ เนื่องจากคำขอถูกปฏิเสธ (403)');
+    d.window.document.documentElement.lang = 'en-US';
+    await tick();
+    assert.equal(toast.querySelector('h5').textContent, 'Success');
+    assert.equal(toast.querySelector('p').textContent, 'Request forbidden (403)');
+  } finally { d.window.close(); }
+});
