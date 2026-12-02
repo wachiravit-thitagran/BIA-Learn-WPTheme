@@ -56,3 +56,65 @@ function bia_learn_enqueue_ui_translations() {
 	wp_add_inline_script( 'wp-i18n', $script, 'after' );
 }
 add_action( 'wp_enqueue_scripts', 'bia_learn_enqueue_ui_translations', 200 );
+
+
+/**
+ * Keep status badges localized even when their source text is authored in Thai.
+ * Respect the actual WordPress locale, including language-switcher integrations.
+ */
+function bia_learn_translate_badge_source( $translation, $text, $domain ) {
+	if ( 'bia-learn' !== $domain || is_admin() || 0 !== strpos( determine_locale(), 'en' ) ) {
+		return $translation;
+	}
+	$labels = array(
+		'เรียนฟรี' => 'Free',
+		'ฟรี' => 'Free',
+		'ล็อกอยู่' => 'Locked',
+		'มีค่าใช้จ่าย' => 'Paid',
+		'ระดับต้น' => 'Beginner',
+		'ระดับกลาง' => 'Intermediate',
+		'ระดับสูง' => 'Advanced',
+		'ทุกระดับ' => 'All Levels',
+	);
+	return isset( $labels[ $text ] ) ? $labels[ $text ] : $translation;
+}
+add_filter( 'gettext', 'bia_learn_translate_badge_source', 31, 3 );
+
+/**
+ * Translate ephemeral Tutor notifications without modifying Tutor LMS core.
+ * The DOM observer only touches known badge and notification containers.
+ */
+function bia_learn_enqueue_status_translations() {
+	if ( is_admin() ) {
+		return;
+	}
+	$thai = bia_learn_thai_ui_strings();
+	$english = array();
+	foreach ( $thai as $source => $translated ) {
+		// One-to-one messages only. Never guess for ambiguous reverse mappings.
+		if ( ! isset( $english[ $translated ] ) ) {
+			$english[ $translated ] = $source;
+		}
+	}
+	// Prefer the explicit English status terminology for ambiguous strings.
+	$english['ล็อกอยู่'] = 'Locked';
+	$english['เรียนฟรี'] = 'Free';
+	$english['มีค่าใช้จ่าย'] = 'Paid';
+	$english['กำลังเรียน'] = 'In Progress';
+	$english['เรียนจบแล้ว'] = 'Completed';
+	$english['คำขอถูกปฏิเสธ'] = 'Forbidden';
+	$english['ไม่สามารถดำเนินการได้ เนื่องจากคำขอถูกปฏิเสธ (403)'] = 'Request forbidden (403)';
+
+	wp_enqueue_script(
+		'bia-learn-ui-localization',
+		BIA_LEARN_URI . '/assets/js/bia-ui-localization.js',
+		array(),
+		bia_learn_asset_version( 'assets/js/bia-ui-localization.js' ),
+		true
+	);
+	wp_localize_script( 'bia-learn-ui-localization', 'BIALearnUIStrings', array(
+		'th' => $thai,
+		'en' => $english,
+	) );
+}
+add_action( 'wp_enqueue_scripts', 'bia_learn_enqueue_status_translations', 201 );
