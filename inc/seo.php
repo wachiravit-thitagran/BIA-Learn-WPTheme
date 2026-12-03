@@ -101,7 +101,7 @@ function bia_learn_seo_head() {
 	}
 	// Core already prints rel_canonical on singular pages.
 	if ( ! is_singular() ) {
-		echo echo "\n<link rel=\"canonical\" href=\"" . esc_url( $url ) . "\">\n";
+		echo "\n<link rel=\"canonical\" href=\"" . esc_url( $url ) . "\">\n";
 	}
 	if ( $description ) {
 		echo '<meta name="description" content="' . esc_attr( $description ) . '">' . "\n";
