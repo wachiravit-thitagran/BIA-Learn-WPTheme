@@ -99,7 +99,10 @@ function bia_learn_seo_head() {
 		$logo_id = (int) get_theme_mod( 'custom_logo' );
 		$image = $logo_id ? (string) wp_get_attachment_image_url( $logo_id, 'full' ) : '';
 	}
-	echo "\n<link rel=\"canonical\" href=\"" . esc_url( $url ) . "\">\n";
+	// Core already prints rel_canonical on singular pages.
+	if ( ! is_singular() ) {
+		echo echo "\n<link rel=\"canonical\" href=\"" . esc_url( $url ) . "\">\n";
+	}
 	if ( $description ) {
 		echo '<meta name="description" content="' . esc_attr( $description ) . '">' . "\n";
 	}
