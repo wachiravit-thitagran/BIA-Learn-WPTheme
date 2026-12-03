@@ -80,6 +80,7 @@ bia_learn_require( 'localization' );   // Reviewed learner-facing Thai fallbacks
 bia_learn_require( 'widgets' );        // Sidebar + footer widget areas.
 bia_learn_require( 'customizer' );     // Brand / contact / social settings.
 bia_learn_require( 'structured-data' ); // JSON-LD (Organization, breadcrumb, article).
+bia_learn_require( 'seo' );           // Canonical, social metadata, private page noindex and sitemap.
 bia_learn_require( 'updater' );        // Self-update from GitHub Releases.
 
 // Tutor LMS glue only loads when the plugin is active.
