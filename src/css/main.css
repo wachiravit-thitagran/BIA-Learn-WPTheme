@@ -990,3 +990,69 @@
     margin-left: 2.25rem;
   }
 }
+
+/* Learning UI: retain Tutor's selected light/dark mode and pair its surfaces
+   with its own foreground tokens. Do not override video player controls. */
+.tutor-learning-sidebar {
+  background: var(--tutor-surface-l1, #fff);
+  color: var(--tutor-text-primary, #2f2b3d);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.tutor-learning-sidebar .tutor-learning-header-title {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.tutor-learning-sidebar .tutor-learning-nav-header-title {
+  min-width: 0;
+  color: var(--tutor-text-primary, #2f2b3d);
+}
+.bia-learning-topic-status,
+.bia-learning-nav-lock-notice {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: normal;
+  color: var(--tutor-text-secondary, #444050);
+}
+.bia-content-state {
+  display: inline-block;
+  font-weight: 600;
+  color: #782231;
+}
+.tutor-course-topic-contents .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  flex-wrap: wrap;
+}
+:is(.tutor-learning-sidebar, .tutor-quiz-wrapper, .tutor-dashboard, .tutor-course-topics-wrap) :is(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 3px solid currentColor !important;
+  outline-offset: 3px;
+}
+.tutor-learning-sidebar .tutor-learning-nav-header {
+  min-height: 44px;
+}
+.tutor-quiz-wrapper .tutor-quiz-answer-single {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .tutor-course-topics-wrap .tutor-accordion-item-header {
+    padding: 0.875rem;
+    gap: 0.5rem;
+  }
+  .tutor-course-topics-wrap .tutor-accordion-item-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .tutor-quiz-submission .tutor-quiz-footer {
+    padding-inline: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutor-learning-sidebar *, .tutor-course-topics-wrap *, .tutor-quiz-wrapper * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
