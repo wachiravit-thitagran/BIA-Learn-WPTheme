@@ -35,6 +35,23 @@ final class ReportRemediationTest extends TestCase {
 		self::assertStringContainsString( 'source_video_url', $markup );
 	}
 
+	public function test_learning_ui_preserves_drip_and_exposes_accessible_status() {
+		$sidebar = file_get_contents( dirname( __DIR__ ) . '/tutor/learning-area/components/sidebar.php' );
+		$curriculum = file_get_contents( dirname( __DIR__ ) . '/tutor/single/course/course-topics.php' );
+		$css = file_get_contents( dirname( __DIR__ ) . '/src/css/main.css' );
+		$labels = require dirname( __DIR__ ) . '/languages/th-ui.php';
+		self::assertStringContainsString( 'bia-learning-topic-status', $sidebar );
+		self::assertStringContainsString( 'aria-describedby', $sidebar );
+		self::assertStringContainsString( 'denialView', $sidebar );
+		self::assertStringContainsString( 'tutor_course/single/content/show_permalink', $curriculum );
+		self::assertStringContainsString( 'bia-content-state', $curriculum );
+		self::assertStringContainsString( ':focus-visible', $css );
+		self::assertStringContainsString( 'prefers-reduced-motion: reduce', $css );
+		self::assertStringContainsString( 'max-width: 640px', $css );
+		self::assertSame( 'ข้ามแบบทดสอบ (ยังไม่ผ่าน)', $labels['Skip Quiz'] );
+		self::assertSame( 'เรียนต่อ', $labels['Continue Learning'] );
+	}
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
