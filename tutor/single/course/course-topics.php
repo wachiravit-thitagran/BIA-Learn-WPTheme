@@ -56,6 +56,15 @@ if ( $topics->have_posts() ) {
 								<?php endif; ?>
 							</span>
 							<span class="tutor-accordion-item-title font-sans text-base font-medium text-ink m-0"><?php the_title(); ?></span>
+							<?php if ( $is_enrolled && $progress['total'] > 0 ) : ?>
+								<span class="bia-topic-inline-progress"><?php
+									echo esc_html( sprintf(
+										__( '%1$d จาก %2$d กิจกรรม', 'bia-learn' ),
+										(int) $progress['completed'],
+										(int) $progress['total']
+									) );
+								?></span>
+							<?php endif; ?>
 						</span>
 						<span class="flex items-center gap-2 text-ink-light">
 							<!-- Info Icon (optional, could show section duration) -->
@@ -88,7 +97,7 @@ if ( $topics->have_posts() ) {
 								} else {
 									// It's a lesson. Check if it has a video.
 									$video = tutor_utils()->get_video_info( $content->ID );
-									if ( $video && isset( $video->source_video_id ) && ! empty( $video->source_video_id ) ) {
+									if ( $video && ( ! empty( $video->source_video_id ) || ! empty( $video->source_video_url ) || ( ! empty( $video->source ) && 'none' !== $video->source ) ) ) {
 										// Has video
 										$duration = get_post_meta( $content->ID, '_video_runtime', true );
 										if ( $duration ) {
@@ -100,9 +109,9 @@ if ( $topics->have_posts() ) {
 											} elseif ( count($time_parts) === 2 ) {
 												$mins = (int)$time_parts[0];
 											}
-											$subtext = $mins > 0 ? sprintf( __( 'Video - %d mins', 'bia-learn' ), $mins ) : __( 'Video', 'bia-learn' );
+											$subtext = $mins > 0 ? sprintf( __( 'วิดีโอบทเรียน · %d นาที', 'bia-learn' ), $mins ) : __( 'วิดีโอบทเรียน', 'bia-learn' );
 										} else {
-											$subtext = __( 'Video', 'bia-learn' );
+											$subtext = __( 'วิดีโอบทเรียน', 'bia-learn' );
 										}
 										$content_icon = 'ti ti-player-play-filled';
 									} else {
