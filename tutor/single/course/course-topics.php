@@ -89,10 +89,10 @@ if ( $topics->have_posts() ) {
 								
 								// Determine specific icon and subtext
 								if ( 'tutor_quiz' === $type ) {
-									$subtext = __( 'Quiz', 'bia-learn' );
+									$subtext = __( 'แบบทดสอบ', 'bia-learn' );
 									$content_icon = 'ti ti-help-circle';
 								} elseif ( 'tutor_assignments' === $type ) {
-									$subtext = __( 'Assignment', 'bia-learn' );
+									$subtext = __( 'งานที่ได้รับมอบหมาย', 'bia-learn' );
 									$content_icon = 'ti ti-clipboard-text';
 								} else {
 									// It's a lesson. Check if it has a video.
@@ -115,7 +115,7 @@ if ( $topics->have_posts() ) {
 										}
 										$content_icon = 'ti ti-player-play-filled';
 									} else {
-										$subtext = __( 'Reading', 'bia-learn' );
+										$subtext = __( 'เนื้อหาอ่าน', 'bia-learn' );
 										$content_icon = 'ti ti-file-description';
 									}
 								}
@@ -163,12 +163,17 @@ if ( $topics->have_posts() ) {
 											<?php endif; ?>
 										</div>
 										<div class="flex-1 min-w-0">
-											<div class="text-sm font-semibold <?php echo $is_active ? 'text-primary-700' : 'text-ink'; ?> truncate">
+											<div class="text-sm font-semibold <?php echo $is_active ? 'text-primary-700' : 'text-ink'; ?> break-words">
 												<?php echo esc_html( $content->post_title ); ?>
 											</div>
 											<div class="text-xs text-ink-light mt-0.5 flex items-center gap-1">
 												<i class="<?php echo esc_attr( $content_icon ); ?> text-sm opacity-70"></i>
 												<?php echo esc_html( $subtext ); ?>
+												<?php if ( ! $can_access ) : ?>
+													<span class="bia-content-state"><?php esc_html_e( 'ยังไม่สามารถเข้าเรียนได้', 'bia-learn' ); ?></span>
+												<?php elseif ( $is_enrolled && $is_completed ) : ?>
+													<span class="bia-content-state"><?php esc_html_e( 'ผ่านแล้ว', 'bia-learn' ); ?></span>
+												<?php endif; ?>
 											</div>
 										</div>
 									<?php if ( $can_access ) : ?>
