@@ -949,3 +949,44 @@
   display: block;
   margin-top: 2px;
 }
+
+/* BIA course navigation: readable labels and in-context section progress. */
+.tutor-learning-sidebar .tutor-learning-progress-text {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.tutor-learning-sidebar .tutor-learning-nav-header-title {
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.tutor-learning-sidebar .tutor-learning-nav-header-title > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tutor-learning-sidebar .tutor-learning-nav-body a,
+.tutor-learning-sidebar .tutor-learning-nav-body button {
+  line-height: 1.6;
+}
+.tutor-course-topics-wrap .bia-topic-inline-progress {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #ead6da;
+  border-radius: 999px;
+  background: #fcf5f6;
+  color: #782231;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .tutor-course-topics-wrap .tutor-accordion-item-header > span:first-child {
+    flex-wrap: wrap;
+  }
+  .tutor-course-topics-wrap .bia-topic-inline-progress {
+    margin-left: 2.25rem;
+  }
+}
