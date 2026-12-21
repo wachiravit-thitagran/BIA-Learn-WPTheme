@@ -82,7 +82,7 @@ $bia_passed_progress = BIA_Learn_Tutor_UX::get_course_passed_progress( $tutor_co
 		<div class="tutor-learning-progress">
 			<div class="tutor-learning-progress-content">
 				<div class="tutor-learning-progress-text tutor-py-2">
-					<?php printf( esc_html__( '%1$d/%2$d ผ่านแล้ว', 'bia-learn' ), esc_html( $bia_passed_progress['completed'] ), esc_html( $bia_passed_progress['total'] ) ); ?>
+					<?php printf( esc_html__( 'ผ่านแล้ว %1$d จาก %2$d กิจกรรม', 'bia-learn' ), esc_html( $bia_passed_progress['completed'] ), esc_html( $bia_passed_progress['total'] ) ); ?>
 				</div>
 				<div class="tutor-flex">
 					<?php
@@ -114,7 +114,7 @@ $bia_passed_progress = BIA_Learn_Tutor_UX::get_course_passed_progress( $tutor_co
 				BIA_Learn_Tutor_UX::render_segmented_progress_bar( $tutor_course_id, $current_user_id, $bia_passed_progress['percent'] );
 			?>
 		</div>
-		<div class="tutor-learning-nav" role="navigation">
+		<div class="tutor-learning-nav" role="navigation" aria-label="<?php esc_attr_e( 'เนื้อหาคอร์สเรียน', 'bia-learn' ); ?>">
 			<?php
 			$topics = tutor_utils()->get_topics( $tutor_course->ID );
 			if ( $topics->have_posts() ) {
@@ -197,6 +197,8 @@ $bia_passed_progress = BIA_Learn_Tutor_UX::get_course_passed_progress( $tutor_co
 											<span class="bia-learning-nav-lock-date"><?php echo esc_html( $lock_date ); ?></span>
 										<?php endif; ?>
 									</span>
+								<?php else : ?>
+									<span class="bia-learning-topic-status"><?php printf( esc_html__( '%1$d จาก %2$d กิจกรรม', 'bia-learn' ), (int) $total_contents['completed'], (int) $total_contents['total'] ); ?></span>
 								<?php endif; ?>
 							</div>
 							<div class="tutor-learning-nav-header-actions">
