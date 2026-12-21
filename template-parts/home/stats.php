@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 $stats = bia_learn_get_stats();
 $items = array(
 	array( 'value' => $stats['courses'], 'label' => __( 'คอร์สเรียน', 'bia-learn' ) ),
-	array( 'value' => $stats['students'], 'label' => __( 'ผู้เรียน', 'bia-learn' ) ),
+	array( 'value' => $stats['students'], 'label' => __( 'ผู้ลงทะเบียนทุกคอร์ส', 'bia-learn' ) ),
 	array( 'value' => $stats['instructors'], 'label' => __( 'ผู้สอน/วิทยากร', 'bia-learn' ) ),
 	array( 'value' => $stats['lessons'], 'label' => __( 'บทเรียน', 'bia-learn' ) ),
 );
