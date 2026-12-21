@@ -320,18 +320,24 @@ function bia_learn_get_stats() {
 			$stats['instructors'] = is_numeric( $instructor_count ) ? (int) $instructor_count : 0;
 		}
 
-		// Enrolled students is a more meaningful "learners" number when present.
-		$enrolled = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT post_author) FROM {$wpdb->posts} WHERE post_type = 'tutor_enrolled' AND post_status = 'completed'" );
-		if ( $enrolled ) {
-			$stats['students'] = $enrolled;
-		}
+		// Count unique learners enrolled in published courses only.
+		// Unpublished-course enrollments should not inflate the public statistic.
+		$stats['students'] = (int) $wpdb->get_var(
+			"SELECT COUNT(DISTINCT enrollment.post_author)
+			FROM {$wpdb->posts} enrollment
+			INNER JOIN {$wpdb->posts} course ON course.ID = enrollment.post_parent
+			WHERE enrollment.post_type = 'tutor_enrolled'
+			AND enrollment.post_status = 'completed'
+			AND course.post_type = 'courses'
+			AND course.post_status = 'publish'"
+		);
 	} else {
 		$post_counts       = wp_count_posts( 'post' );
 		$stats['courses']  = $post_counts ? (int) $post_counts->publish : 0;
 		$stats['students'] = (int) $user_counts['total_users'];
 	}
 
-	set_transient( 'bia_learn_stats', $stats, HOUR_IN_SECONDS );
+	set_transient( 'bia_learn_stats', $stats, 5 * MINUTE_IN_SECONDS );
 	return $stats;
 }
 
