@@ -21,9 +21,9 @@ final class ReportRemediationTest extends TestCase {
 
 
 	public function test_quiz_attempt_ordinal_only_in_thai_tutor_admin() {
-		Functions\\when( 'is_admin' )->justReturn( true );
-		Functions\\when( 'determine_locale' )->justReturn( 'th_TH' );
-		Functions\\when( 'get_current_screen' )->justReturn( (object) array( 'id' => 'tutor_page_quiz_attempts' ) );
+		Functions\when( 'is_admin' )->justReturn( true );
+		Functions\when( 'determine_locale' )->justReturn( 'th_TH' );
+		Functions\when( 'get_current_screen' )->justReturn( (object) array( 'id' => 'tutor_page_quiz_attempts' ) );
 		self::assertSame( 'ลำดับ', bia_learn_translate_tutor_quiz_ordinal( 'ไม่ใช่', 'No.', 'tutor' ) );
 		self::assertSame( 'ไม่ใช่', bia_learn_translate_tutor_quiz_ordinal( 'ไม่ใช่', 'No', 'tutor' ) );
 	}
