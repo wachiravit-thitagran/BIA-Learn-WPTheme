@@ -19,6 +19,22 @@ final class ReportRemediationTest extends TestCase {
 		self::assertSame( '', bia_learn_certificate_alias_target( '[certpsu_my_certificates]', '/dashboard/my-certificates/', '/dashboard/my-certificates/' ) );
 	}
 
+
+	public function test_quiz_attempt_ordinal_only_in_thai_tutor_admin() {
+		Functions\\when( 'is_admin' )->justReturn( true );
+		Functions\\when( 'determine_locale' )->justReturn( 'th_TH' );
+		Functions\\when( 'get_current_screen' )->justReturn( (object) array( 'id' => 'tutor_page_quiz_attempts' ) );
+		self::assertSame( 'ลำดับ', bia_learn_translate_tutor_quiz_ordinal( 'ไม่ใช่', 'No.', 'tutor' ) );
+		self::assertSame( 'ไม่ใช่', bia_learn_translate_tutor_quiz_ordinal( 'ไม่ใช่', 'No', 'tutor' ) );
+	}
+
+	public function test_course_topic_presents_video_and_progress_labels() {
+		$markup = file_get_contents( dirname( __DIR__ ) . '/tutor/single/course/course-topics.php' );
+		self::assertStringContainsString( 'bia-topic-inline-progress', $markup );
+		self::assertStringContainsString( "'วิดีโอบทเรียน'", $markup );
+		self::assertStringContainsString( 'source_video_url', $markup );
+	}
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
