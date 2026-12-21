@@ -118,3 +118,20 @@ function bia_learn_enqueue_status_translations() {
 	) );
 }
 add_action( 'wp_enqueue_scripts', 'bia_learn_enqueue_status_translations', 201 );
+
+/**
+ * Correct the Tutor quiz-attempt ordinal, not generic Yes/No answers.
+ * Some Thai locale packs translate the heading "No." as "ไม่ใช่".
+ */
+function bia_learn_translate_tutor_quiz_ordinal( $translation, $text, $domain ) {
+	if ( 'No.' !== $text || ! is_admin() || 0 !== strpos( determine_locale(), 'th' ) ) {
+		return $translation;
+	}
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$screen_id = $screen && isset( $screen->id ) ? strtolower( (string) $screen->id ) : '';
+	if ( false === strpos( $screen_id, 'tutor' ) || false === strpos( $screen_id, 'quiz' ) ) {
+		return $translation;
+	}
+	return 'ลำดับ';
+}
+add_filter( 'gettext', 'bia_learn_translate_tutor_quiz_ordinal', 99, 3 );
