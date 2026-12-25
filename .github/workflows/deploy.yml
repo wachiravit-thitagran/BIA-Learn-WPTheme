@@ -1,7 +1,12 @@
 name: Deploy theme to WordPress
 
-# Production deployment is manual, never triggered merely by publishing a release.
+# Called after a validated release; manual dispatch remains available.
 on:
+  workflow_call:
+    inputs:
+      release_tag:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       release_tag:
@@ -27,7 +32,7 @@ jobs:
       WP_USERNAME: ${{ secrets.BIA_WP_USERNAME }}
       WP_APP_PASSWORD: ${{ secrets.BIA_WP_APP_PASSWORD }}
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.release_tag }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
     steps:
       - name: Check deployment configuration and release tag
         shell: bash
