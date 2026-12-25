@@ -9,34 +9,34 @@ defined( 'ABSPATH' ) || exit;
 
 $courses_url = bia_learn_courses_url();
 ?>
-<div class="container-bia flex h-20 items-center justify-between gap-6">
+<div class="container-bia flex h-20 items-center justify-between gap-4">
 
 	<!-- Brand -->
-	<div class="flex items-center gap-3">
+	<div class="flex min-w-0 flex-1 items-center gap-3">
 		<?php if ( has_custom_logo() ) : ?>
 			<div class="bia-logo flex items-center [&_img]:h-12 [&_img]:w-auto"><?php the_custom_logo(); ?></div>
 		<?php else : ?>
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center gap-3" rel="home">
-				<span class="inline-flex items-center rounded-lg bg-white px-2 py-1 shadow-soft">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex min-w-0 items-center gap-3" rel="home">
+				<span class="inline-flex shrink-0 items-center rounded-lg bg-white px-2 py-1 shadow-soft">
 					<img src="<?php echo esc_url( BIA_LEARN_URI . '/assets/images/biaxpsu-logo.png' ); ?>" alt="<?php echo esc_attr( 'BIA × PSU — ' . get_bloginfo( 'name' ) ); ?>" width="273" height="142" class="h-10 w-auto" loading="eager" />
 				</span>
-				<span class="leading-tight">
+				<span class="min-w-0 max-w-xl leading-tight">
 					<span class="bia-site-title block font-serif text-lg font-bold text-crimson"><?php bloginfo( 'name' ); ?></span>
-					<span class="bia-site-description block text-xs text-ink-light"><?php echo esc_html( get_bloginfo( 'description' ) ?: __( 'แพลตฟอร์มการเรียนรู้', 'bia-learn' ) ); ?></span>
+					<span class="bia-site-description block overflow-hidden text-xs leading-snug text-ink-light" style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;"><?php echo esc_html( get_bloginfo( 'description' ) ?: __( 'แพลตฟอร์มการเรียนรู้', 'bia-learn' ) ); ?></span>
 				</span>
 			</a>
 		<?php endif; ?>
 	</div>
 
 	<!-- Desktop menu -->
-	<nav class="hidden items-center lg:flex" aria-label="<?php esc_attr_e( 'เมนูหลัก', 'bia-learn' ); ?>">
+	<nav class="hidden shrink-0 items-center lg:flex" aria-label="<?php esc_attr_e( 'เมนูหลัก', 'bia-learn' ); ?>">
 		<?php
 		if ( has_nav_menu( 'primary' ) ) {
 			wp_nav_menu(
 				array(
 					'theme_location' => 'primary',
 					'container'      => false,
-					'menu_class'     => 'flex items-center gap-7',
+					'menu_class'     => 'flex items-center gap-5 xl:gap-7 whitespace-nowrap',
 					'depth'          => 2,
 					'fallback_cb'    => false,
 				)
@@ -48,7 +48,7 @@ $courses_url = bia_learn_courses_url();
 	</nav>
 
 	<!-- Actions -->
-	<div class="flex items-center gap-2 sm:gap-3">
+	<div class="flex shrink-0 items-center gap-2 sm:gap-3">
 		<button
 			type="button"
 			class="grid h-10 w-10 place-items-center rounded-full text-ink-soft transition hover:bg-paper-100 hover:text-crimson"
