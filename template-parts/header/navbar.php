@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 $courses_url = bia_learn_courses_url();
 ?>
-<div class="container-bia flex h-20 items-center justify-between gap-4">
+<div class="container-bia flex min-h-[5rem] flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 lg:flex-nowrap lg:gap-x-4">
 
 	<!-- Brand -->
 	<div class="flex min-w-0 flex-1 items-center gap-3">
@@ -20,16 +20,16 @@ $courses_url = bia_learn_courses_url();
 				<span class="inline-flex shrink-0 items-center rounded-lg bg-white px-2 py-1 shadow-soft">
 					<img src="<?php echo esc_url( BIA_LEARN_URI . '/assets/images/biaxpsu-logo.png' ); ?>" alt="<?php echo esc_attr( 'BIA × PSU — ' . get_bloginfo( 'name' ) ); ?>" width="273" height="142" class="h-10 w-auto" loading="eager" />
 				</span>
-				<span class="min-w-0 max-w-xl leading-tight">
+				<span class="min-w-0 max-w-[24rem] leading-tight">
 					<span class="bia-site-title block font-serif text-lg font-bold text-crimson"><?php bloginfo( 'name' ); ?></span>
-					<span class="bia-site-description block overflow-hidden text-xs leading-snug text-ink-light" style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;"><?php echo esc_html( get_bloginfo( 'description' ) ?: __( 'แพลตฟอร์มการเรียนรู้', 'bia-learn' ) ); ?></span>
+					<span class="bia-site-description hidden text-xs leading-snug text-ink-light [text-wrap:balance] lg:block"><?php echo esc_html( get_bloginfo( 'description' ) ?: __( 'แพลตฟอร์มการเรียนรู้', 'bia-learn' ) ); ?></span>
 				</span>
 			</a>
 		<?php endif; ?>
 	</div>
 
 	<!-- Desktop menu -->
-	<nav class="hidden shrink-0 items-center lg:flex" aria-label="<?php esc_attr_e( 'เมนูหลัก', 'bia-learn' ); ?>">
+	<nav class="hidden shrink-0 items-center whitespace-nowrap lg:flex" aria-label="<?php esc_attr_e( 'เมนูหลัก', 'bia-learn' ); ?>">
 		<?php
 		if ( has_nav_menu( 'primary' ) ) {
 			wp_nav_menu(
@@ -83,6 +83,10 @@ $courses_url = bia_learn_courses_url();
 			<template x-if="mobileOpen"><span><?php echo bia_learn_icon( 'close', 'h-6 w-6' ); // phpcs:ignore ?></span></template>
 		</button>
 	</div>
+
+	<?php if ( ! has_custom_logo() ) : ?>
+		<span class="bia-site-description basis-full text-center text-[11px] leading-snug text-ink-light [text-wrap:balance] lg:hidden"><?php echo esc_html( get_bloginfo( 'description' ) ?: __( 'แพลตฟอร์มการเรียนรู้', 'bia-learn' ) ); ?></span>
+	<?php endif; ?>
 </div>
 
 <!-- Slide-down search panel -->
