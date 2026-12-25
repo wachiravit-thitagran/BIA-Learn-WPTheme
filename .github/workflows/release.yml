@@ -20,6 +20,8 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        !contains(github.event.workflow_run.head_commit.message, '[skip release]'))
+    outputs:
+      published_tag: ${{ steps.publish.outputs.tag }}
     runs-on: ubuntu-latest
 
     services:
@@ -189,6 +191,7 @@ jobs:
           ' --allow-root
 
       - name: Publish GitHub Release
+        id: publish
         if: steps.changes.outputs.proceed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -197,3 +200,12 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$TAG" dist/bia-learn.zip             --target "$TARGET_SHA"             --title "$TAG"             --generate-notes
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: release
+    if: needs.release.outputs.published_tag != ''
+    uses: ./.github/workflows/deploy.yml
+    with:
+      release_tag: ${{ needs.release.outputs.published_tag }}
+    secrets: inherit
