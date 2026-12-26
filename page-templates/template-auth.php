@@ -113,7 +113,7 @@ while ( have_posts() ) :
 					</div>
 				<?php else : ?>
 					<div class="mx-auto w-full max-w-md">
-						<p class="eyebrow"><?php esc_html_e( 'บัญชี BIA Learn', 'bia-learn' ); ?></p>
+						<p class="eyebrow"><?php echo esc_html( sprintf( /* translators: %s: site name. */ __( 'บัญชี %s', 'bia-learn' ), get_bloginfo( 'name' ) ) ); ?></p>
 						<h2 class="mt-3 font-sans text-2xl font-bold text-ink">
 							<?php echo esc_html( $bia_is_register ? __( 'สมัครใช้งานด้วยบัญชีที่คุณมีอยู่แล้ว', 'bia-learn' ) : __( 'เข้าสู่ระบบเพื่อเรียนต่อ', 'bia-learn' ) ); ?>
 						</h2>
