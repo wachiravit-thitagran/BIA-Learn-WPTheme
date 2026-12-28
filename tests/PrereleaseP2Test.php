@@ -12,6 +12,9 @@ final class PrereleaseP2Test extends TestCase {
   $s=file_get_contents(dirname(__DIR__).'/tutor/single/course/course-topics.php');
   self::assertMatchesRegularExpression('/<button[^>]+aria-expanded=/s',$s);
   self::assertStringContainsString('aria-controls=',$s);
+  // Bodies render expanded, so the header state (and its arrow) must say so.
+  self::assertStringContainsString('aria-expanded="true"',$s);
+  self::assertStringContainsString('tutor-accordion-item-header is-active',$s);
  }
  public function test_continue_learning_is_bounded_before_progress_queries() {
   $s=file_get_contents(dirname(__DIR__).'/tutor/dashboard/continue-learning.php');

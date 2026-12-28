@@ -24,7 +24,6 @@ if ( $topics->have_posts() ) {
 
 		<div class="tutor-accordion space-y-2">
 			<?php
-			$topic_index = 0;
 			while ( $topics->have_posts() ) {
 				$topics->the_post();
 				$topic_id = get_the_ID();
@@ -38,12 +37,12 @@ if ( $topics->have_posts() ) {
 				$progress = BIA_Learn_Tutor_UX::get_section_progress( $topic_id, $user_id, $contents );
 				$content_statuses = isset( $progress['statuses'] ) ? $progress['statuses'] : array();
 				$is_section_completed = ( (int) $progress['percent'] === 100 && $progress['total'] > 0 );
-				$topic_index++;
-				$is_first = ( $topic_index === 1 ); // open the first one by default if we were using JS, but Tutor handles it via its own classes
 
+				// Every topic starts expanded, so its header must start as is-active:
+				// Tutor's script and the arrow both read the state from that class.
 				?>
 				<div class="tutor-accordion-item bg-white border border-paper-100 rounded-xl overflow-hidden shadow-sm transition-all">
-					<button type="button" aria-expanded="false" aria-controls="bia-topic-<?php echo esc_attr( get_the_ID() ); ?>" class="tutor-accordion-item-header w-full text-left focus-visible:outline focus-visible:outline-2 flex justify-between items-center p-4 bg-white cursor-pointer hover:bg-paper-50 transition group">
+					<button type="button" aria-expanded="true" aria-controls="bia-topic-<?php echo esc_attr( get_the_ID() ); ?>" class="tutor-accordion-item-header is-active w-full text-left focus-visible:outline focus-visible:outline-2 flex justify-between items-center p-4 bg-white cursor-pointer hover:bg-paper-50 transition group">
 						<span class="flex items-center gap-3 flex-1">
 							<!-- Status Icon -->
 							<span class="flex-shrink-0">
