@@ -1066,3 +1066,9 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Profile photos keep the shape of the uploaded file, so crop them to a square here. */
+img.avatar {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}

@@ -128,3 +128,11 @@ function bia_learn_editor_assets() {
 	add_editor_style( 'assets/css/main.css' );
 }
 add_action( 'after_setup_theme', 'bia_learn_editor_assets' );
+
+/**
+ * Crop non-square profile photos to a square in wp-admin too, where main.css is not loaded.
+ */
+function bia_learn_admin_avatar_style() {
+	wp_add_inline_style( 'common', 'img.avatar{aspect-ratio:1/1;object-fit:cover}' );
+}
+add_action( 'admin_enqueue_scripts', 'bia_learn_admin_avatar_style' );
