@@ -15,6 +15,9 @@ function bia_learn_public_headers( $headers ) {
 		'Referrer-Policy'         => 'strict-origin-when-cross-origin',
 		'Content-Security-Policy' => "object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
 	);
+	if ( is_ssl() ) {
+		$defaults['Strict-Transport-Security'] = 'max-age=31536000';
+	}
 	$existing = array_change_key_case( $headers );
 	foreach ( $defaults as $name => $value ) {
 		if ( ! array_key_exists( strtolower( $name ), $existing ) ) {
@@ -47,6 +50,14 @@ function bia_learn_redirect_author_archive() {
 }
 add_action( 'template_redirect', 'bia_learn_redirect_author_archive', 0 );
 remove_action( 'wp_head', 'wp_generator' );
+
+/** Remove WordPress's public readme; core updates put it back. */
+function bia_learn_delete_core_readme() {
+	if ( current_user_can( 'update_core' ) && file_exists( ABSPATH . 'readme.html' ) ) {
+		wp_delete_file( ABSPATH . 'readme.html' );
+	}
+}
+add_action( 'admin_init', 'bia_learn_delete_core_readme' );
 
 /** Limit frontend search to public learning/editorial content. */
 function bia_learn_public_search( $query ) {

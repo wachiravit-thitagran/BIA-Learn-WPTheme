@@ -297,3 +297,11 @@ function bia_learn_sso_login_message( $message ) {
 	return $message;
 }
 add_filter( 'login_message', 'bia_learn_sso_login_message' );
+
+/** Save uploaded PNG/JPEG images as WebP. Core keeps the original file beside it. */
+function bia_learn_webp_uploads( $formats ) {
+	$formats['image/png']  = 'image/webp';
+	$formats['image/jpeg'] = 'image/webp';
+	return $formats;
+}
+add_filter( 'image_editor_output_format', 'bia_learn_webp_uploads' );

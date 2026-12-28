@@ -206,10 +206,10 @@ class BIA_Learn_Tutor_Social {
 				<div class="absolute top-4 right-6 text-6xl text-paper-200 font-serif opacity-50 leading-none">"</div>
 				<div class="flex items-center gap-4 mb-4">
 					<div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-lg">
-						<?php echo esc_html( mb_substr( $review->comment_author, 0, 1 ) ); ?>
+						<?php echo esc_html( mb_substr( bia_learn_mask_learner_name( $review->comment_author ), 0, 1 ) ); ?>
 					</div>
 					<div>
-						<h4 class="font-bold text-ink m-0"><?php echo esc_html( $review->comment_author ); ?></h4>
+						<h4 class="font-bold text-ink m-0"><?php echo esc_html( bia_learn_mask_learner_name( $review->comment_author ) ); ?></h4>
 						<div class="flex text-yellow-400 gap-0.5">
 							<?php for ( $i = 0; $i < 5; $i++ ) { echo bia_learn_icon( 'star', 'h-4 w-4' ); } ?>
 						</div>

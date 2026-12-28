@@ -508,3 +508,14 @@ function bia_learn_get_faqs() {
 
 	return (array) apply_filters( 'bia_learn_faq_items', $defaults );
 }
+
+/**
+ * Public label for a learner: first letter only, never a full name.
+ * Display names here are often real names or student IDs (PDPA).
+ *
+ * @param string $name Stored display name.
+ * @return string
+ */
+function bia_learn_mask_learner_name( $name ) {
+	return preg_match( '/^\\p{L}/u', trim( (string) $name ), $first ) ? $first[0] . '***' : __( 'ผู้เรียน', 'bia-learn' );
+}

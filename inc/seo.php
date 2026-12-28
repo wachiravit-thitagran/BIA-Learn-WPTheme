@@ -76,7 +76,7 @@ function bia_learn_seo_description() {
 		return wp_html_excerpt( $summary, 180, '…' );
 	}
 	if ( is_post_type_archive( 'courses' ) ) {
-		return __( 'เลือกเรียนหลักสูตรออนไลน์ด้านพุทธธรรมและทักษะชีวิต พร้อมเรียนรู้ได้ตามจังหวะของตนเอง บน BIA E-Learning', 'bia-learn' );
+		return __( 'เลือกเรียนหลักสูตรออนไลน์ด้านพุทธธรรมและทักษะชีวิต พร้อมเรียนรู้ได้ตามจังหวะของตนเอง บน BIAxPSU Learning', 'bia-learn' );
 	}
 	return (string) get_bloginfo( 'description' );
 }
@@ -94,10 +94,10 @@ function bia_learn_seo_head() {
 	$description = bia_learn_seo_description();
 	$image = '';
 	if ( is_singular() && has_post_thumbnail( get_queried_object_id() ) ) {
-		$image = (string) get_the_post_thumbnail_url( get_queried_object_id(), 'full' );
+		// The original upload, because some chat apps cannot preview WebP.
+		$image = (string) wp_get_original_image_url( get_post_thumbnail_id( get_queried_object_id() ) );
 	} elseif ( is_front_page() ) {
-		$logo_id = (int) get_theme_mod( 'custom_logo' );
-		$image = $logo_id ? (string) wp_get_attachment_image_url( $logo_id, 'full' ) : '';
+		$image = BIA_LEARN_URI . '/assets/images/share-home.jpg';
 	}
 	// Core already prints rel_canonical on singular pages.
 	if ( ! is_singular() ) {
@@ -120,6 +120,43 @@ function bia_learn_seo_head() {
 	echo '<meta name="twitter:card" content="' . ( $image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
 }
 add_action( 'wp_head', 'bia_learn_seo_head', 5 );
+
+/** Drop Tutor's course share tags: they repeat ours and print raw HTML as the description. */
+function bia_learn_seo_remove_tutor_share_tags() {
+	global $wp_filter;
+	if ( bia_learn_seo_plugin_active() || empty( $wp_filter['wp_head'] ) ) {
+		return;
+	}
+	// Tutor keeps its Course instance private, so find the callback by name.
+	foreach ( $wp_filter['wp_head']->callbacks[10] ?? array() as $hook ) {
+		if ( is_array( $hook['function'] ) && 'social_share_content' === $hook['function'][1] ) {
+			remove_action( 'wp_head', $hook['function'], 10 );
+		}
+	}
+}
+add_action( 'wp', 'bia_learn_seo_remove_tutor_share_tags' );
+
+/** Core's Thai translation misspells "ผลลัพธ์" in the search page title. */
+function bia_learn_seo_fix_search_title( $parts ) {
+	if ( is_search() ) {
+		$parts['title'] = str_replace( 'ผลลัพท์', 'ผลลัพธ์', $parts['title'] );
+	}
+	return $parts;
+}
+add_filter( 'document_title_parts', 'bia_learn_seo_fix_search_title' );
+
+/** List only pages visitors can open: lessons and quizzes need a login. */
+function bia_learn_seo_sitemap_post_types( $post_types ) {
+	unset( $post_types['lesson'], $post_types['tutor_quiz'] );
+	return $post_types;
+}
+add_filter( 'wp_sitemaps_post_types', 'bia_learn_seo_sitemap_post_types' );
+
+/** Keep account names out of the sitemap. */
+function bia_learn_seo_sitemap_provider( $provider, $name ) {
+	return 'users' === $name ? false : $provider;
+}
+add_filter( 'wp_sitemaps_add_provider', 'bia_learn_seo_sitemap_provider', 10, 2 );
 
 /** Keep system workflow endpoints out of the WordPress XML sitemap. */
 function bia_learn_seo_sitemap_query_args( $args, $post_type ) {

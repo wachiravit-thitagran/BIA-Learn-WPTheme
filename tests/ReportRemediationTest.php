@@ -63,15 +63,28 @@ final class ReportRemediationTest extends TestCase {
 	}
 
 	public function test_security_headers_preserve_existing_policy() {
+		Functions\when( 'is_ssl' )->justReturn( false );
 		$headers = bia_learn_public_headers( array( 'Content-Security-Policy' => 'existing-policy' ) );
 		self::assertSame( 'existing-policy', $headers['Content-Security-Policy'] );
 		self::assertSame( 'nosniff', $headers['X-Content-Type-Options'] );
 		self::assertSame( 'SAMEORIGIN', $headers['X-Frame-Options'] );
 		self::assertSame( 'strict-origin-when-cross-origin', $headers['Referrer-Policy'] );
 		self::assertArrayNotHasKey( 'Strict-Transport-Security', $headers );
+		Functions\when( 'is_ssl' )->justReturn( true );
+		self::assertSame( 'max-age=31536000', bia_learn_public_headers( array() )['Strict-Transport-Security'] );
 		$lower = bia_learn_public_headers( array( 'content-security-policy' => 'lowercase-policy' ) );
 		self::assertArrayNotHasKey( 'Content-Security-Policy', $lower );
 		self::assertSame( 'lowercase-policy', $lower['content-security-policy'] );
+	}
+
+	public function test_learner_names_are_masked_in_public() {
+		self::assertSame( 'S***', bia_learn_mask_learner_name( ' SYNTHETIC LEARNER' ) );
+		self::assertSame( 'ผ***', bia_learn_mask_learner_name( 'ผู้เรียนตัวอย่าง' ) );
+		self::assertSame( 'ผู้เรียน', bia_learn_mask_learner_name( '0000000000' ) );
+		self::assertSame( 'ผู้เรียน', bia_learn_mask_learner_name( '' ) );
+		$loop = file_get_contents( dirname( __DIR__ ) . '/tutor/single/course/reviews-loop.php' );
+		self::assertSame( 1, substr_count( $loop, 'display_name' ) );
+		self::assertStringNotContainsString( 'avatar( $review', $loop );
 	}
 
 	public function test_anonymous_user_routes_are_removed_without_removing_other_routes() {

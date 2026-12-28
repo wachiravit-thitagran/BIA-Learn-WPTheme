@@ -658,7 +658,7 @@ add_filter( 'gettext', 'bia_learn_hide_tutor_free_label', 20, 3 );
  * `tutor_rating` meta), sorted highest-rated first, then most recent first.
  *
  * @param int $course_id Course post ID.
- * @return array<int, array{rating:float,content:string,author:string,author_id:int,date:int}>
+ * @return array<int, array{rating:float,content:string,author:string,date:int}>
  */
 function bia_learn_get_course_reviews( $course_id ) {
 	global $wpdb;
@@ -667,7 +667,7 @@ function bia_learn_get_course_reviews( $course_id ) {
 	// normalizes comment status and may silently exclude these reviews.
 	$comments = $wpdb->get_results(
 		$wpdb->prepare(
-			"SELECT c.comment_ID, c.comment_content, c.comment_author, c.user_id, c.comment_date_gmt, c.comment_approved
+			"SELECT c.comment_ID, c.comment_content, c.comment_author, c.comment_date_gmt, c.comment_approved
 			FROM {$wpdb->comments} c
 			INNER JOIN {$wpdb->commentmeta} m ON m.comment_id = c.comment_ID AND m.meta_key = 'tutor_rating'
 			WHERE c.comment_post_ID = %d
@@ -695,8 +695,7 @@ function bia_learn_get_course_reviews( $course_id ) {
 		$rows[] = array(
 			'rating'    => $rating,
 			'content'   => (string) $c->comment_content,
-			'author'    => (string) $c->comment_author,
-			'author_id' => (int) $c->user_id,
+			'author'    => bia_learn_mask_learner_name( $c->comment_author ),
 			'date'      => strtotime( $c->comment_date_gmt ),
 		);
 	}
@@ -765,7 +764,8 @@ function bia_learn_render_course_reviews( $course_id ) {
 					<?php foreach ( array_slice( $reviews, 0, 5 ) as $r ) : ?>
 						<li class="border-t border-paper-100 pt-4 first:border-0 first:pt-0">
 							<div class="flex items-center gap-2">
-								<?php echo get_avatar( $r['author_id'] ? $r['author_id'] : $r['author'], 32, '', esc_attr( $r['author'] ), array( 'class' => 'h-8 w-8 rounded-full' ) ); ?>
+								<?php // No get_avatar(): photos and Gravatar email hashes can identify learners. ?>
+								<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paper-100 text-sm font-bold text-ink" aria-hidden="true"><?php echo esc_html( mb_substr( $r['author'], 0, 1 ) ); ?></span>
 								<div class="min-w-0">
 									<p class="truncate text-sm font-semibold text-ink"><?php echo esc_html( $r['author'] ); ?></p>
 									<div class="flex items-center gap-2">
