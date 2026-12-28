@@ -279,6 +279,16 @@
       top: 46px;
     }
   }
+
+  /* Park Tutor's sticky course tabs under the 80px header, not on top of it.
+     !important because Tutor's stylesheet loads after this one. */
+  .tutor-course-details-tab .tutor-is-sticky {
+    top: 80px !important;
+    z-index: 40 !important;
+  }
+  .admin-bar .tutor-course-details-tab .tutor-is-sticky {
+    top: 112px !important;
+  }
 }
 
 /* =========================================================================
