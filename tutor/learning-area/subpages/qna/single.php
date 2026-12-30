@@ -28,8 +28,11 @@ $replies_order = Input::get( 'order', '' );
 
 $back_url = remove_query_arg( 'question_id' );
 
+global $tutor_course_id;
+
 $question = tutor_utils()->get_qa_question( $question_id );
-if ( ! $question ) {
+// BIA: a question_id from another course must not open here.
+if ( ! $question || (int) $question->course_id !== (int) $tutor_course_id ) {
 	wp_safe_redirect( $back_url );
 	return;
 }

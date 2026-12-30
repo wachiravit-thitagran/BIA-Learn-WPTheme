@@ -110,6 +110,8 @@ final class ReportRemediationTest extends TestCase {
 			self::assertStringNotContainsString( 'display_name', $tpl, $file );
 			self::assertSame( substr_count( $tpl, 'Avatar::make()' ), substr_count( $tpl, '_photo ) : ?>' ), $file );
 		}
+		$single = file_get_contents( dirname( __DIR__ ) . '/tutor/learning-area/subpages/qna/single.php' );
+		self::assertStringContainsString( '(int) $question->course_id !== (int) $tutor_course_id', $single );
 	}
 
 	public function test_anonymous_user_routes_are_removed_without_removing_other_routes() {
