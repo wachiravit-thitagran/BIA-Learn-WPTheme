@@ -235,6 +235,8 @@ return array(
 	'Last Updated' => 'อัปเดตล่าสุด',
 	'Next page' => 'หน้าถัดไป',
 	'No Announcements Found' => 'ยังไม่มีประกาศ',
+	'No Announcements Found!' => 'ยังไม่มีประกาศ',
+	'%s Last Updated' => 'อัปเดตล่าสุด %s',
 	'Write a Review' => 'เขียนรีวิว',
 	'How Was Your Experience?' => 'เรียนคอร์สนี้แล้วเป็นอย่างไรบ้าง',
 	'Your feedback helps others find the right course.' => 'ความเห็นของคุณช่วยให้คนอื่นเลือกคอร์สได้ง่ายขึ้น',

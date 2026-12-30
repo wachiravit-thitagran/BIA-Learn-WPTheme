@@ -31,7 +31,7 @@ $attempts = array_slice( $attempts, 0, $bia_limit );
 	<div class="mb-6 flex items-center">
 		<div class="inline-flex items-center gap-2 px-4 py-2 bg-crimson/10 text-crimson font-semibold rounded-lg">
 			<i class="ti ti-puzzle text-lg"></i>
-			<?php esc_html_e( 'Quiz Attempts', 'bia-learn' ); ?>
+			<?php esc_html_e( 'ประวัติการทำแบบทดสอบ', 'bia-learn' ); ?>
 		</div>
 	</div>
 
@@ -39,10 +39,10 @@ $attempts = array_slice( $attempts, 0, $bia_limit );
 		<div class="bg-white border border-paper-200 rounded-xl overflow-hidden shadow-sm">
 			<!-- Header -->
 			<div class="grid grid-cols-12 gap-4 p-4 bg-paper-50 border-b border-paper-200 text-sm font-semibold text-ink-light">
-				<div class="col-span-12 md:col-span-6"><?php esc_html_e( 'Quiz info', 'bia-learn' ); ?></div>
-				<div class="col-span-4 md:col-span-2 text-center md:text-left"><?php esc_html_e( 'Marks', 'bia-learn' ); ?></div>
-				<div class="col-span-4 md:col-span-2 text-center md:text-left"><?php esc_html_e( 'Time', 'bia-learn' ); ?></div>
-				<div class="col-span-4 md:col-span-2 text-center md:text-left"><?php esc_html_e( 'Result', 'bia-learn' ); ?></div>
+				<div class="col-span-12 md:col-span-6"><?php esc_html_e( 'แบบทดสอบ', 'bia-learn' ); ?></div>
+				<div class="col-span-4 md:col-span-2 text-center md:text-left"><?php esc_html_e( 'คะแนน', 'bia-learn' ); ?></div>
+				<div class="col-span-4 md:col-span-2 text-center md:text-left"><?php esc_html_e( 'เวลา', 'bia-learn' ); ?></div>
+				<div class="col-span-4 md:col-span-2 text-center md:text-left"><?php esc_html_e( 'ผลลัพธ์', 'bia-learn' ); ?></div>
 			</div>
 
 			<!-- Rows -->
@@ -141,7 +141,7 @@ $attempts = array_slice( $attempts, 0, $bia_limit );
 	<?php else : ?>
 		<div class="text-center py-12 bg-paper-50 rounded-xl border border-dashed border-paper-200">
 			<i class="ti ti-puzzle text-4xl text-paper-300 mb-4 block"></i>
-			<p class="text-ink-light"><?php esc_html_e( 'No quiz attempts found.', 'bia-learn' ); ?></p>
+			<p class="text-ink-light"><?php esc_html_e( 'ยังไม่มีประวัติการทำแบบทดสอบ', 'bia-learn' ); ?></p>
 		</div>
 	<?php endif; ?>
 </div>

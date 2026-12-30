@@ -120,19 +120,19 @@ class BIA_Learn_Tutor_Gamification {
 				</div>
 				<div>
 					<h4 class="font-sans text-lg font-bold <?php echo esc_attr( $text_color ); ?> m-0 mb-1">
-						<?php printf( esc_html__( '%d Day Streak!', 'bia-learn' ), esc_html( $streak['current_streak'] ) ); ?>
+						<?php printf( esc_html__( 'เรียนต่อเนื่อง %d วัน', 'bia-learn' ), esc_html( $streak['current_streak'] ) ); ?>
 					</h4>
 					<p class="text-sm text-ink-light m-0">
 						<?php if ( $streak['active_today'] ) : ?>
-							<?php esc_html_e( 'You\'re on fire today! Keep learning tomorrow to maintain your streak.', 'bia-learn' ); ?>
+							<?php esc_html_e( 'วันนี้เรียนแล้ว พรุ่งนี้มาเรียนต่อเพื่อรักษาสถิติ', 'bia-learn' ); ?>
 						<?php else : ?>
-							<?php esc_html_e( 'Complete a lesson today to keep your streak alive!', 'bia-learn' ); ?>
+							<?php esc_html_e( 'เรียนให้จบสักบทวันนี้ เพื่อรักษาสถิติเรียนต่อเนื่อง', 'bia-learn' ); ?>
 						<?php endif; ?>
 					</p>
 				</div>
 			</div>
 			<div class="text-right hidden sm:block">
-				<p class="text-xs text-ink-light m-0 font-medium uppercase tracking-wider"><?php esc_html_e( 'Longest Streak', 'bia-learn' ); ?></p>
+				<p class="text-xs text-ink-light m-0 font-medium uppercase tracking-wider"><?php esc_html_e( 'สถิติเรียนต่อเนื่องสูงสุด', 'bia-learn' ); ?></p>
 				<p class="text-xl font-bold text-ink m-0"><?php echo esc_html( $streak['longest_streak'] ); ?></p>
 			</div>
 		</div>
@@ -160,10 +160,10 @@ class BIA_Learn_Tutor_Gamification {
 				</div>
 				<div>
 					<h4 class="font-sans text-sm font-bold text-ink m-0">
-						<?php printf( esc_html__( '%d Day Streak!', 'bia-learn' ), esc_html( $streak['current_streak'] ) ); ?>
+						<?php printf( esc_html__( 'เรียนต่อเนื่อง %d วัน', 'bia-learn' ), esc_html( $streak['current_streak'] ) ); ?>
 					</h4>
 					<p class="text-xs text-ink-light m-0 mt-0.5">
-						<?php echo $streak['active_today'] ? esc_html__( 'Streak secured today!', 'bia-learn' ) : esc_html__( 'Learn today to keep it!', 'bia-learn' ); ?>
+						<?php echo $streak['active_today'] ? esc_html__( 'วันนี้เรียนแล้ว สถิติยังต่อเนื่อง', 'bia-learn' ) : esc_html__( 'เรียนวันนี้เพื่อรักษาสถิติ', 'bia-learn' ); ?>
 					</p>
 				</div>
 			</div>
