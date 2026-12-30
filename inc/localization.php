@@ -55,6 +55,28 @@ function bia_learn_site_date_format( $date, $format, $timestamp, $gmt ) {
 }
 add_filter( 'date_i18n', 'bia_learn_site_date_format', 10, 4 );
 
+/** Tutor 4 builds some dashboard tab titles from the URL slug ("Settings - …"), outside gettext. */
+function bia_learn_translate_dashboard_title( $title ) {
+	if ( is_admin() || 0 !== strpos( determine_locale(), 'th' ) || ! is_string( $title ) ) {
+		return $title;
+	}
+	$names = array(
+		'My quiz attempts' => 'ประวัติการทำแบบทดสอบ',
+		'Wishlist'         => 'คอร์สที่สนใจ',
+		'Profile'          => 'โปรไฟล์',
+		'Reviews'          => 'รีวิว',
+		'Billing'          => 'ข้อมูลการชำระเงิน',
+		'Settings'         => 'ตั้งค่า',
+	);
+	foreach ( $names as $en => $th ) {
+		if ( 0 === strpos( $title . ' ', $en . ' ' ) ) {
+			return $th . substr( $title, strlen( $en ) );
+		}
+	}
+	return $title;
+}
+add_filter( 'pre_get_document_title', 'bia_learn_translate_dashboard_title', 1000 );
+
 /** Tutor 4.1's billing controller registers a raw, untranslated label. */
 function bia_learn_translate_settings_nav( $items ) {
 	foreach ( $items as $key => $item ) {
