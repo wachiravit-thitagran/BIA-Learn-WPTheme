@@ -37,6 +37,24 @@ function bia_learn_translate_plural_ui( $translation, $single, $plural, $number,
 }
 add_filter( 'ngettext', 'bia_learn_translate_plural_ui', 30, 5 );
 
+/** WordPress core's Thai pack misspells แท็บ in the link dialog shown in Q&A. */
+function bia_learn_fix_core_thai( $translation, $text, $domain ) {
+	return ( 'default' === $domain && 'Open link in a new tab' === $text && 0 === strpos( determine_locale(), 'th' ) ) ? 'เปิดลิงก์ในแท็บใหม่' : $translation;
+}
+add_filter( 'gettext', 'bia_learn_fix_core_thai', 30, 3 );
+
+/**
+ * Tutor prints some dates with a fixed 'F j, Y' (e.g. "Member since"); use the site's format instead.
+ * ponytail: only that exact format; add others if they turn up.
+ */
+function bia_learn_site_date_format( $date, $format, $timestamp, $gmt ) {
+	if ( 'F j, Y' !== $format || is_admin() ) {
+		return $date;
+	}
+	return wp_date( get_option( 'date_format' ), $timestamp, $gmt ? null : new DateTimeZone( 'UTC' ) );
+}
+add_filter( 'date_i18n', 'bia_learn_site_date_format', 10, 4 );
+
 /** Tutor 4.1's billing controller registers a raw, untranslated label. */
 function bia_learn_translate_settings_nav( $items ) {
 	foreach ( $items as $key => $item ) {
@@ -59,7 +77,9 @@ function bia_learn_enqueue_ui_translations() {
 		. 'const domains = ["tutor", "tutor-pro", "tutor-course-bundles", "authorizenter", "biapsu-profilesync"];'
 		. 'wp.hooks.addFilter("i18n.gettext", "bia-learn/th", (value,text,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,text) ? strings[text] : value);'
 		. 'wp.hooks.addFilter("i18n.gettext_with_context", "bia-learn/th-context", (value,text,context,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,text) ? strings[text] : value);'
-		. 'wp.hooks.addFilter("i18n.ngettext", "bia-learn/th-plural", (value,single,plural,number,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,single) ? strings[single] : value); })();';
+		. 'wp.hooks.addFilter("i18n.ngettext", "bia-learn/th-plural", (value,single,plural,number,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,single) ? strings[single] : value);'
+		// Tutor's InputField hardcodes this aria-label.
+		. 'document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("[aria-label=\\"Clear input\\"]").forEach(el => el.setAttribute("aria-label", "ล้างข้อความ"))); })();';
 	wp_add_inline_script( 'wp-i18n', $script, 'after' );
 }
 add_action( 'wp_enqueue_scripts', 'bia_learn_enqueue_ui_translations', 200 );
