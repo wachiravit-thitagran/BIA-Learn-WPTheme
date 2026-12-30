@@ -63,14 +63,14 @@ function bia_learn_episode_card_lock( $course_id ) {
 	if ( 1 === count( $required ) ) {
 		$previous_title = get_the_title( $required[0] );
 		$tooltip = $previous_title
-			? sprintf( 'เรียน %s ให้จบเพื่อปลดล็อกหลักสูตรนี้', $previous_title )
-			: __( 'เรียนหลักสูตรที่กำหนดให้จบเพื่อปลดล็อกหลักสูตรนี้', 'bia-learn' );
+			? sprintf( 'เรียน %s ให้จบเพื่อปลดล็อกคอร์สนี้', $previous_title )
+			: __( 'เรียนคอร์สที่กำหนดให้จบเพื่อปลดล็อกคอร์สนี้', 'bia-learn' );
 	} elseif ( count( $required ) > 1 ) {
-		$tooltip = __( 'เรียนหลักสูตรที่กำหนดให้ครบตามเงื่อนไขเพื่อปลดล็อกหลักสูตรนี้', 'bia-learn' );
+		$tooltip = __( 'เรียนคอร์สที่กำหนดให้ครบตามเงื่อนไขเพื่อปลดล็อกคอร์สนี้', 'bia-learn' );
 	} else {
 		$tooltip = isset( $result->message ) && is_string( $result->message ) && '' !== $result->message
 			? $result->message
-			: __( 'เรียนหลักสูตรที่กำหนดให้จบเพื่อปลดล็อกหลักสูตรนี้', 'bia-learn' );
+			: __( 'เรียนคอร์สที่กำหนดให้จบเพื่อปลดล็อกคอร์สนี้', 'bia-learn' );
 	}
 
 	return array(
@@ -747,12 +747,10 @@ function bia_learn_render_course_reviews( $course_id ) {
 				<p class="mt-2 text-sm text-ink-light"><?php esc_html_e( 'ยังไม่มีรีวิว เป็นคนแรกที่รีวิวคอร์สนี้', 'bia-learn' ); ?></p>
 			<?php else : ?>
 				<?php
-				$count = count( $reviews );
-				$avg   = 0;
-				foreach ( $reviews as $r ) {
-					$avg += $r['rating'];
-				}
-				$avg = $avg / $count;
+				// Same totals as Tutor's header; $reviews is capped at 100 rows for display.
+				$summary = tutor_utils()->get_course_rating( $course_id );
+				$count   = (int) $summary->rating_count;
+				$avg     = (float) $summary->rating_avg;
 				?>
 				<div class="mt-2 flex items-center gap-2">
 					<span class="font-sans text-2xl font-bold text-ink"><?php echo esc_html( number_format( $avg, 1 ) ); ?></span>

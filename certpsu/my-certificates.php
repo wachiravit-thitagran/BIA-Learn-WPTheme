@@ -20,8 +20,8 @@ if ( empty( $certificates ) ) {
 		<span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-paper-100 text-ink-light">
 			<?php echo bia_learn_icon( 'cert', 'h-8 w-8' ); // phpcs:ignore ?>
 		</span>
-		<h3 class="mt-5 font-sans text-xl font-bold text-ink"><?php esc_html_e( 'ยังไม่มีใบประกาศนียบัตร', 'bia-learn' ); ?></h3>
-		<p class="mt-2 text-sm text-ink-light"><?php esc_html_e( 'คุณยังไม่ได้รับใบประกาศนียบัตรใดๆ ในขณะนี้', 'bia-learn' ); ?></p>
+		<h3 class="mt-5 font-sans text-xl font-bold text-ink"><?php esc_html_e( 'ยังไม่มีเกียรติบัตร', 'bia-learn' ); ?></h3>
+		<p class="mt-2 text-sm text-ink-light"><?php esc_html_e( 'คุณยังไม่ได้รับเกียรติบัตร', 'bia-learn' ); ?></p>
 	</div>
 	<?php
 	return;
@@ -64,7 +64,7 @@ if ( empty( $certificates ) ) {
 				<?php if ( ! empty( $cert['certificate_url'] ) ) : ?>
 					<div class="mt-auto pt-5">
 						<a href="<?php echo esc_url( $cert['certificate_url'] ); ?>" target="_blank" rel="noopener noreferrer" class="btn-primary w-full justify-center">
-							<?php esc_html_e( 'ดูใบประกาศนียบัตร', 'bia-learn' ); ?>
+							<?php esc_html_e( 'ดูเกียรติบัตร', 'bia-learn' ); ?>
 						</a>
 					</div>
 				<?php endif; ?>

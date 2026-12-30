@@ -31,6 +31,12 @@ function bia_learn_translate_context_ui( $translation, $text, $context, $domain 
 }
 add_filter( 'gettext_with_context', 'bia_learn_translate_context_ui', 30, 4 );
 
+/** Plural strings (_n): Thai has no plural form, so the singular key covers both. */
+function bia_learn_translate_plural_ui( $translation, $single, $plural, $number, $domain ) {
+	return bia_learn_translate_ui( $translation, $single, $domain );
+}
+add_filter( 'ngettext', 'bia_learn_translate_plural_ui', 30, 5 );
+
 /** Tutor 4.1's billing controller registers a raw, untranslated label. */
 function bia_learn_translate_settings_nav( $items ) {
 	foreach ( $items as $key => $item ) {
@@ -52,7 +58,8 @@ function bia_learn_enqueue_ui_translations() {
 	$script = '(() => { const strings = ' . wp_json_encode( bia_learn_thai_ui_strings(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';'
 		. 'const domains = ["tutor", "tutor-pro", "tutor-course-bundles", "authorizenter", "biapsu-profilesync"];'
 		. 'wp.hooks.addFilter("i18n.gettext", "bia-learn/th", (value,text,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,text) ? strings[text] : value);'
-		. 'wp.hooks.addFilter("i18n.gettext_with_context", "bia-learn/th-context", (value,text,context,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,text) ? strings[text] : value); })();';
+		. 'wp.hooks.addFilter("i18n.gettext_with_context", "bia-learn/th-context", (value,text,context,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,text) ? strings[text] : value);'
+		. 'wp.hooks.addFilter("i18n.ngettext", "bia-learn/th-plural", (value,single,plural,number,domain) => domains.includes(domain) && Object.prototype.hasOwnProperty.call(strings,single) ? strings[single] : value); })();';
 	wp_add_inline_script( 'wp-i18n', $script, 'after' );
 }
 add_action( 'wp_enqueue_scripts', 'bia_learn_enqueue_ui_translations', 200 );

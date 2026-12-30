@@ -76,7 +76,7 @@ function bia_learn_seo_description() {
 		return wp_html_excerpt( $summary, 180, '…' );
 	}
 	if ( is_post_type_archive( 'courses' ) ) {
-		return __( 'เลือกเรียนหลักสูตรออนไลน์ด้านพุทธธรรมและทักษะชีวิต พร้อมเรียนรู้ได้ตามจังหวะของตนเอง บน BIAxPSU Learning', 'bia-learn' );
+		return __( 'เลือกเรียนคอร์สออนไลน์ด้านพุทธธรรมและทักษะชีวิต พร้อมเรียนรู้ได้ตามจังหวะของตนเอง บน BIAxPSU Learning', 'bia-learn' );
 	}
 	return (string) get_bloginfo( 'description' );
 }

@@ -93,7 +93,7 @@ $level_labels = array(
 			<span class="absolute right-4 top-4 truncate badge border border-paper-200 bg-white" style="max-width:45%"><?php echo esc_html( $category->name ); ?></span>
 		<?php endif; ?>
 	</a>
-	<div class="bia-course-top-badges" aria-label="<?php esc_attr_e( 'สถานะหลักสูตร', 'bia-learn' ); ?>">
+	<div class="bia-course-top-badges" aria-label="<?php esc_attr_e( 'สถานะคอร์ส', 'bia-learn' ); ?>">
 		<span class="<?php echo $is_free ? 'badge-gold' : 'badge'; ?>">
 			<?php echo $is_free ? esc_html__( 'เรียนฟรี', 'bia-learn' ) : wp_kses_post( $price_html ?: __( 'มีค่าใช้จ่าย', 'bia-learn' ) ); ?>
 		</span>
