@@ -87,6 +87,31 @@ final class ReportRemediationTest extends TestCase {
 		self::assertStringNotContainsString( 'avatar( $review', $loop );
 	}
 
+	/**
+	 * Own process: mocking tutor_utils() defines it, which other tests rely on being absent.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_qna_masks_other_learners_but_not_self_or_staff() {
+		$utils = new class() {
+			public function display_name( $id ) { return 'SYNTHETIC USER ' . $id; }
+			public function is_instructor( $id, $approved ) { return 30 === $id ? '1' : ''; }
+		};
+		Functions\when( 'tutor_utils' )->justReturn( $utils );
+		Functions\when( 'get_current_user_id' )->justReturn( 10 );
+		Functions\when( 'user_can' )->alias( fn( $id ) => 40 === $id );
+		self::assertSame( array( 'S***', false ), bia_learn_qna_author( 20 ) );
+		self::assertSame( array( 'SYNTHETIC USER 10', true ), bia_learn_qna_author( 10 ) );
+		self::assertSame( array( 'SYNTHETIC USER 30', true ), bia_learn_qna_author( '30' ) );
+		self::assertSame( array( 'SYNTHETIC USER 40', true ), bia_learn_qna_author( 40 ) );
+		foreach ( array( 'card', 'single', 'replies' ) as $file ) {
+			$tpl = file_get_contents( dirname( __DIR__ ) . "/tutor/learning-area/subpages/qna/{$file}.php" );
+			self::assertStringNotContainsString( 'display_name', $tpl, $file );
+			self::assertSame( substr_count( $tpl, 'Avatar::make()' ), substr_count( $tpl, '_photo ) : ?>' ), $file );
+		}
+	}
+
 	public function test_anonymous_user_routes_are_removed_without_removing_other_routes() {
 		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		$routes = array( '/wp/v2/users' => array(), '/wp/v2/users/(?P<id>[\\d]+)' => array(), '/wp/v2/posts' => array() );

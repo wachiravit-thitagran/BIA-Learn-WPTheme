@@ -519,3 +519,18 @@ function bia_learn_get_faqs() {
 function bia_learn_mask_learner_name( $name ) {
 	return preg_match( '/^\\p{L}/u', trim( (string) $name ), $first ) ? $first[0] . '***' : __( 'ผู้เรียน', 'bia-learn' );
 }
+
+/**
+ * Q&A author as the viewer may see it: full name and photo for the viewer
+ * themself and for staff (admins, approved instructors); other learners get a
+ * masked name and no photo.
+ *
+ * @param int $user_id Author of the question or reply.
+ * @return array{0:string,1:bool} Label, and whether the photo may be shown.
+ */
+function bia_learn_qna_author( $user_id ) {
+	$user_id = (int) $user_id;
+	$name    = (string) tutor_utils()->display_name( $user_id );
+	$public  = get_current_user_id() === $user_id || user_can( $user_id, 'manage_options' ) || (bool) tutor_utils()->is_instructor( $user_id, true );
+	return array( $public ? $name : bia_learn_mask_learner_name( $name ), $public );
+}
